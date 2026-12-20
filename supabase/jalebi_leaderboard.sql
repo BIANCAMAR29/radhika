@@ -1,5 +1,5 @@
 -- Leaderboard for the India games (Delhi: Udd, Jalebi! · Mumbai next). Run once in Supabase: SQL Editor > New query > paste > Run.
--- Separate tables from the Guayaba leaderboard, so the two games never mix.
+-- Runs in Radhika's own Supabase project (upsubcxtqcmkjuhfrquj).
 
 create table if not exists public.jalebi_scores (
   player     uuid        not null,
