@@ -696,7 +696,7 @@ paintEggs();paintSel();paintOf();reset();show('Udd, Jalebi!',msg(),fact());reque
 // ---- leaderboard: Supabase on the open web (GitHub Pages), the artifact's own database inside Claude ----
 const NF=document.getElementById('nf'),NI=document.getElementById('nick'),LB=document.getElementById('lb'),LBL=document.getElementById('lbl'),LBN=document.getElementById('lbn'),LBT=document.getElementById('lbt'),RN=document.getElementById('rename'),PER=document.getElementById('per');
 // The publishable key is meant to be public: it can only read names and scores and call jalebi_submit.
-const SB_URL='https://hwosgfnelretbfwnfvow.supabase.co',SB_KEY='sb_publishable_gMxlQkH6AFIbGC3nQ4OdVQ_SUbX9LqU',sbH={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
+const GAME='delhi',SB_URL='https://hwosgfnelretbfwnfvow.supabase.co',SB_KEY='sb_publishable_gMxlQkH6AFIbGC3nQ4OdVQ_SUbX9LqU',sbH={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'};
 let db=null,me=null,sb=false,nick=store.get('name')||'',rows=[],myDoc={},unsub=null,period='all',lbOn=false;
 let pid=store.get('player');if(!pid){pid=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));store.set('player',pid)}
 const field=()=>'b_'+mode,myBest=()=>+store.get('lb_'+mode)||0,setMyBest=v=>store.set('lb_'+mode,v);
@@ -706,7 +706,7 @@ function weekStart(){const d=new Date(Date.now()+5.5*3600e3);d.setUTCDate(d.getU
 const norm=v=>String(v||'').trim().toLowerCase();
 function paintTitle(){LBT.textContent='Leaderboard · '+MODES[mode].label}
 async function sbLoad(){try{const tbl=period==='week'?'jalebi_weekly':'jalebi_scores';
-  const r=await fetch(SB_URL+'/rest/v1/'+tbl+'?select=name,best&order=best.desc,updated_at.asc&limit=40&mode=eq.'+mode+(period==='week'?'&week=eq.'+weekStart():''),{headers:sbH});if(!r.ok)throw 0;
+  const r=await fetch(SB_URL+'/rest/v1/'+tbl+'?select=name,best&order=best.desc,updated_at.asc&limit=40&game=eq.'+GAME+'&mode=eq.'+mode+(period==='week'?'&week=eq.'+weekStart():''),{headers:sbH});if(!r.ok)throw 0;
   let mine=false;rows=(await r.json()).map(x=>{const m=!mine&&nick&&norm(x.name)===norm(nick);if(m)mine=true;return{id:m?'me':'',name:x.name,best:+x.best}});renderBoard()}
   catch(e){if(!rows.length)LBN.textContent='The leaderboard could not load.'}}
 function renderBoard(){const seen=new Set();rows=rows.filter(r=>{const k=norm(r.name);if(!k||seen.has(k))return false;seen.add(k);return true});
@@ -717,14 +717,14 @@ function renderBoard(){const seen=new Set();rows=rows.filter(r=>{const k=norm(r.
   if(!rows.length)LBN.textContent=period==='week'?'No scores this week yet. Be the first!':'No scores yet. Be the first!';
   else if(nick&&myBest()&&!rows.slice(0,10).some(r=>r.id&&r.id===(sb?'me':me)))LBN.textContent='Your best: '+myBest();else LBN.textContent=''}
 async function save(v){if(!lbOn||!nick||v<1)return;LBN.dataset.err='';
-  if(sb){try{const r=await fetch(SB_URL+'/rest/v1/rpc/jalebi_submit',{method:'POST',headers:sbH,body:JSON.stringify({p_player:pid,p_name:nick,p_best:v,p_mode:mode})});if(!r.ok)throw 0;setMyBest(Math.max(v,myBest()));setWeekBest(Math.max(v,weekBest()))}
+  if(sb){try{const r=await fetch(SB_URL+'/rest/v1/rpc/jalebi_submit',{method:'POST',headers:sbH,body:JSON.stringify({p_player:pid,p_name:nick,p_best:v,p_mode:mode,p_game:GAME})});if(!r.ok)throw 0;setMyBest(Math.max(v,myBest()));setWeekBest(Math.max(v,weekBest()))}
     catch(e){LBN.dataset.err='1';LBN.textContent='Your score could not be saved right now.'}sbLoad();return}
   try{myDoc={...myDoc,name:nick,[field()]:Math.max(v,+myDoc[field()]||0),at:Date.now()};await db.doc('scores/'+me).set(myDoc);setMyBest(myDoc[field()])}
   catch(e){LBN.dataset.err='1';LBN.textContent='Your score could not be saved. Ask whoever shared the game to let you contribute.'}}
 function submitScore(sc){if(!lbOn)return;if(!nick){if(sc>0)NF.hidden=false;return}if(sc>myBest())save(sc);else if(sb&&sc>weekBest())save(sc)}
 function lbMode(){if(!lbOn)return;paintTitle();rows=[];LBL.replaceChildren();LBN.dataset.err='';LBN.textContent='Loading…';if(sb)sbLoad();else watchDb();if(nick&&best>myBest())save(best)}
 async function nameTaken(v){const k=norm(v);if(rows.some(r=>norm(r.name)===k&&r.id!==(sb?'me':me)))return true;
-  if(sb){const q=v.replace(/[*%_\\,()."]/g,'');if(!q)return false;try{const r=await fetch(SB_URL+'/rest/v1/jalebi_scores?select=name&limit=1&name=ilike.'+encodeURIComponent(q),{headers:sbH});if(r.ok)return(await r.json()).length>0}catch(e){}}return false}
+  if(sb){const q=v.replace(/[*%_\\,()."]/g,'');if(!q)return false;try{const r=await fetch(SB_URL+'/rest/v1/jalebi_scores?select=name&limit=1&game=eq.'+GAME+'&name=ilike.'+encodeURIComponent(q),{headers:sbH});if(r.ok)return(await r.json()).length>0}catch(e){}}return false}
 const NFL=NF.querySelector('label'),NFT=NFL.textContent,NFB=NF.querySelector('button');
 NI.addEventListener('input',()=>{if(NF.dataset.claim&&norm(NI.value)!==NF.dataset.claim){delete NF.dataset.claim;NF.classList.remove('warn');NFL.textContent=NFT;NFB.textContent='Save'}});
 NF.addEventListener('submit',async e=>{e.preventDefault();const v=NI.value.trim().slice(0,16);if(!v)return;
