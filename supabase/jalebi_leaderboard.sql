@@ -56,3 +56,8 @@ end $$;
 
 revoke all on function public.jalebi_submit(uuid, text, int, text, text) from public;
 grant execute on function public.jalebi_submit(uuid, text, int, text, text) to anon, authenticated;
+
+-- Tell the API about the new tables right away, then confirm.
+notify pgrst, 'reload schema';
+select 'Jalebi leaderboard ready ✓' as status, count(*) as tables
+from information_schema.tables where table_schema = 'public' and table_name in ('jalebi_scores','jalebi_weekly');
