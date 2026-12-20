@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Udd, Jalebi!</title>
-<meta name="claude:search" content="Udd, Jalebi! is a one-button arcade game: tap to flap Jalebi, a little Delhi house sparrow, past wire tangles and shop signs in Chandni Chowk, jamun trees at India Gate, ashoka trees in Lodhi Garden and old stone pillars at Qutub Minar. Grab jalebis, samosas and golgappas, sip kulhad chai to go invincible, and survive Smog mode. A flappy-bird style game with a day and night sky.">
+<meta name="claude:search" content="Udd, Jalebi! is a one-button arcade game: tap to flap Jalebi, a little Delhi house sparrow, past wire tangles and shop signs in Chandni Chowk, jamun trees at India Gate, ashoka trees in Lodhi Garden and old stone pillars at Qutub Minar. Grab jalebis, samosas and golgappas, sip kulhad chai to go invincible, survive Smog mode, and hunt for 21 hidden Delhi secrets like a bird hospital, BSF camels and a golden sparrow. A flappy-bird style game with a day and night sky.">
 <meta name="description" content="Fly Jalebi, Delhi's state bird (a house sparrow), across Delhi. One tap to flap.">
 <meta property="og:title" content="Udd, Jalebi!">
 <meta property="og:description" content="Fly Jalebi, a Delhi gauraiya, across Chandni Chowk, India Gate, Lodhi Garden and Qutub Minar. One tap to flap.">
@@ -51,6 +51,8 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #of{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap}
 #ofb{pointer-events:auto;font:700 .88em "Baloo 2",sans-serif;color:#2c1200;background:var(--leaf);border:0;border-radius:999px;padding:0 1em;min-height:2.4em;cursor:pointer}
 #ofn{font-size:.78em;opacity:.8}
+#egg{font-size:.76em;opacity:.85;margin:0}
+h1 small{cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes bob{50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.hint,#card h2{animation:none}}
@@ -58,12 +60,13 @@ footer{text-align:center;font-size:clamp(11px,3.1vw,14px);opacity:.78;padding:6p
 </style>
 </head>
 <body>
-<header><h1>Udd, <span>Jalebi</span>!<small>उड़, जलेबी! · a Delhi gauraiya</small></h1><div class="hr"><button id="snd" type="button" aria-pressed="true">Sound on</button><p>Best: <b id="best">0</b></p></div></header>
+<header><h1>Udd, <span>Jalebi</span>!<small id="sub">उड़, जलेबी! · a Delhi gauraiya</small></h1><div class="hr"><button id="snd" type="button" aria-pressed="true">Sound on</button><p>Best: <b id="best">0</b></p></div></header>
 <main><div id="wrap"><canvas id="c" aria-label="Game: tap or press space to flap"></canvas>
 <div id="ov"><div id="card"><h2 id="t">Udd, <span>Jalebi</span>!</h2><p id="q" hidden></p><p id="m">Help Jalebi, a Delhi house sparrow, fly over Chandni Chowk.</p><p id="s" class="fact"></p>
 <div id="pl" role="group" aria-label="Place"><button type="button" data-p="chowk">Chandni Chowk</button><button type="button" data-p="gate">India Gate</button><button type="button" data-p="lodhi">Lodhi Garden</button><button type="button" data-p="qutub">Qutub Minar</button></div>
 <div id="lv" role="group" aria-label="Level"><button type="button" data-m="easy">Easy</button><button type="button" data-m="medium">Medium</button><button type="button" data-m="hard">Hard</button><button type="button" data-m="smog">Smog</button></div>
 <div id="of"><button id="ofb" type="button">Outfit: none ›</button><span id="ofn"></span></div>
+<p id="egg"></p>
 <p class="hint" id="hint">✦ tap to start ✦</p>
 </div></div></div></main>
 <footer>Fly Jalebi, Delhi's state bird, across the city. Tap, click or press space.</footer>
@@ -91,12 +94,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---------------- words ----------------
 const crashAll=['Abe yaar!','Arre bhai bhai bhai!','Hai Ram!','Teri toh…!','BC, yeh kya tha?!','Tu jaanta hai mera baap kaun hai?! 😤','Bhaisaab, dhyaan se!','Kya bakchodi hai yeh?','Mummy kasam, dikha hi nahi!','Ho gaya kaand 😵','Lag gayi… 🤕','Jugaad fail ho gaya!','Ab toh challan katega 🚔','Saala, phir se?!','Main state bird hoon, thoda respect! 😤','Isi liye toh hum kam ho rahe hain 😤','Aaj ka din hi kharab hai 😩','Sab moh maaya hai 🙏','Koi ek chai pila do 😵‍💫','Gurgaon wale driver jaisa uda main 😩','Oye, side de na!','Pankh mud gaye, bhai 🤕','Chot lagi, par dil nahi toota 💔','Mera toh band baj gaya 🥁'];
-const crashP={chowk:['Taaron ka jaal, BC! ⚡','Bijli ke taar mein phas gaya! ⚡','Rickshaw wale bhaiya, side! 🛺','Signboard pe mera naam likha tha kya?!','Gupta ji ki dukaan se takra gaya 😭','Itne taar? Poori Dilli ka internet yahin hai kya?! 🔌','Jalebi gir gayi, chashni bach gayi 😭'],
-  gate:['Jamun ke ped se takra gaya! 🌳','Meri ice cream gir gayi 😭🍦','Boating wale bhaiya, bachao! 🚣','Gubbare wale ne dekh liya 😳🎈','Itna bada lawn, phir bhi ped se takraya 🤦'],
-  lodhi:['Yoga uncle ne dekh liya 😳🧘','Ashoka ne pakad liya! 🌲','Bougainvillea mein phas gaya 🌸😵','Morning walk aunties hans rahi hain 😭','Gumbad se pehle ped aa gaya 🤕'],
-  qutub:['800 saal purana khamba, aur main 3 saal ka bhi nahi 😭','Iron Pillar ko hug karna tha, iss khambe ko nahi! 🤕','Itihaas se takra gaya 🏛️','Guide bhaiya ne warning di thi 😩','Gilahri hans rahi hai mujh pe 🐿️😤'],
-  smog:['AQI 999… kuch dikhta hi nahi! 😷','Saans lena mana hai kya?! 😷','Mask lagaya tha, aankh pe nahi 😵','Yeh fog hai ya smog? Dono 😷','Parali jalao, gauraiya bhagao 😤','GRAP-4 mein udna mana hai kya?! 🚫']};
-const bragAll=['Waah!','Bawaal! 🔥','Ek number!','Kya baat, kya baat, kya baat!','Dilli meri jaan! ❤️','Bhai, scene set hai 😎','Metro se bhi tez! 🚇','Koi mujhe rok ke dikhaye!','Full Dilli wala swag 😎','Paaji, tussi great ho! 🙌','Jalebi ki tarah ekdum seedha 😎🌀','Mummy dekho, main TV pe hoon! 📺','Haan bhai, dekh lo 💪','Chak de! 🏑','Rapchik udaan! ✨','Main hoon Dilli ka raja 👑'];
+const crashP={chowk:['Taaron ka jaal, BC! ⚡','Lal Mandir wale bird hospital le chalo 🏥🐦','Cycle rickshaw ki ghanti bhi nahi suni 🔔','Daryaganj wale bolte hain butter chicken unka, main bolta hoon yeh khamba mera 😤','Bijli ke taar mein phas gaya! ⚡','Rickshaw wale bhaiya, side! 🛺','Signboard pe mera naam likha tha kya?!','Gupta ji ki dukaan se takra gaya 😭','Itne taar? Poori Dilli ka internet yahin hai kya?! 🔌','Jalebi gir gayi, chashni bach gayi 😭'],
+  gate:['Jamun ke ped se takra gaya! 🌳','Bandar ne dhakka diya, kasam se! 🐒','Langur wale bhaiya ki awaaz se dar gaya 🐒😱','Meri ice cream gir gayi 😭🍦','Boating wale bhaiya, bachao! 🚣','Gubbare wale ne dekh liya 😳🎈','Itna bada lawn, phir bhi ped se takraya 🤦'],
+  lodhi:['Yoga uncle ne dekh liya 😳🧘','Laughter club wale abhi bhi hans rahe hain 😭','Khan Market ki coffee ke chakkar mein ☕🤕','Ashoka ne pakad liya! 🌲','Bougainvillea mein phas gaya 🌸😵','Morning walk aunties hans rahi hain 😭','Gumbad se pehle ped aa gaya 🤕'],
+  qutub:['Jamali Kamali ka bhoot tha, main bata raha hoon 👻','800 saal purana khamba, aur main 3 saal ka bhi nahi 😭','Iron Pillar ko hug karna tha, iss khambe ko nahi! 🤕','Itihaas se takra gaya 🏛️','Guide bhaiya ne warning di thi 😩','Gilahri hans rahi hai mujh pe 🐿️😤'],
+  smog:['AQI 999… kuch dikhta hi nahi! 😷','Smog tower phir band hai kya?! 😤','Anti-smog gun ne mujhe hi bhigo diya 💦😷','Saans lena mana hai kya?! 😷','Mask lagaya tha, aankh pe nahi 😵','Yeh fog hai ya smog? Dono 😷','Parali jalao, gauraiya bhagao 😤','GRAP-4 mein udna mana hai kya?! 🚫']};
+const bragAll=['Agla station: Rajiv Chowk. Please mind the gap 🚇','Mujhe kya, main toh South Delhi ka hoon 😎','Bhai, Noida mat bolna, Delhi NCR bol 😤','Waah!','Bawaal! 🔥','Ek number!','Kya baat, kya baat, kya baat!','Dilli meri jaan! ❤️','Bhai, scene set hai 😎','Metro se bhi tez! 🚇','Koi mujhe rok ke dikhaye!','Full Dilli wala swag 😎','Paaji, tussi great ho! 🙌','Jalebi ki tarah ekdum seedha 😎🌀','Mummy dekho, main TV pe hoon! 📺','Haan bhai, dekh lo 💪','Chak de! 🏑','Rapchik udaan! ✨','Main hoon Dilli ka raja 👑'];
 const bragP={chowk:['Purani Dilli ka shehzada! 👑','Gali gali ka raja hoon 😎','Chandni Chowk mein aaj chandni main hoon ✨'],gate:['Republic Day flypast, solo edition ✈️🇮🇳','Salute! 🫡🇮🇳','Kartavya Path pe full kartavya 💪'],lodhi:['Morning walk complete ✅','Lodhi Garden ka topper 😎','Yoga se zyada flexible hoon 🧘'],qutub:['Qutub se bhi oonchi udaan! 🗼','Itihaas mein naam likhwa liya 📜','UNESCO wale bhi impressed 😎']};
 const bragS=['AQI ko bhi hara diya 😎😷','Smog mein bhi GPS chalta hai mera 🧭','Dhundh mein dhamaal! 🌫️'];
 const DEATH_T=['Jalebi ki lag gayi','Arre yaar, Jalebi!','Hai Ram, Jalebi!','Thak gaya Jalebi'];
@@ -109,12 +112,12 @@ const quiet=()=>!(talk&&talk.l>0)&&t>talkEnd+70;
 
 // ---------------- facts ----------------
 const FACTS={
- sparrow:['The house sparrow became Delhi’s state bird in 2012, to help bring it back to the city.','World Sparrow Day is March 20. It was started by the Nature Forever Society, an Indian bird conservation group.','Male house sparrows have a grey cap, a black bib and chestnut stripes. Females are plain brown with a pale stripe over the eye.','Sparrows nest in holes and nooks in buildings. Old Delhi’s crumbling walls suited them; sealed glass towers don’t.','Sparrow chicks are fed insects, not grain. Fewer insects in the city means fewer chicks.','In Hindi a sparrow is a gauraiya, or just chidiya.','Sparrows take dust baths: they fluff up and wriggle in dry dirt to keep their feathers clean.','A wooden nest box with a small round hole gives sparrows a safe place to raise chicks.'],
- chowk:['Chandni Chowk, the “moonlit square”, was laid out in 1650 by Princess Jahanara, Shah Jahan’s daughter.','A canal once ran down the middle of Chandni Chowk, and its pool reflected the moonlight.','Old Famous Jalebi Wala, near Gurudwara Sis Ganj, has been frying jalebis since 1884.','The Red Fort was built by Shah Jahan between 1638 and 1648. It is a UNESCO World Heritage Site.','Every Independence Day the Prime Minister raises the flag at the Red Fort and speaks from its ramparts.','Jama Masjid was built by Shah Jahan between 1650 and 1656. Its domes are white marble striped with black.','Gurudwara Sis Ganj Sahib marks where Guru Tegh Bahadur, the ninth Sikh Guru, was martyred in 1675.','Kabootarbaazi, flying flocks of pigeons from the rooftops, is an old Purani Dilli hobby.','Paranthe Wali Gali has been frying stuffed parathas in ghee since the 1870s.','The black tanks on Delhi rooftops store water, because the taps only run for a few hours a day in many areas.'],
- gate:['India Gate, 42 metres tall, was designed by Edwin Lutyens and unveiled in 1931.','More than 13,000 names of soldiers who died in the First World War and the Third Anglo-Afghan War are carved on India Gate.','The Amar Jawan Jyoti flame burned under India Gate from 1972. In 2022 it was merged with the flame at the National War Memorial next door.','Rajpath, the avenue from Rashtrapati Bhavan to India Gate, was renamed Kartavya Path in 2022.','Since 2022 a granite statue of Netaji Subhas Chandra Bose has stood under the canopy behind India Gate.','The Republic Day parade on January 26 rolls down Kartavya Path toward India Gate.','The shallow bowl on top of India Gate was meant to be filled with burning oil on anniversaries.','“MCMXIV” and “MCMXIX” on India Gate are 1914 and 1919 in Roman numerals, the years of the war it remembers.','Kartavya Path is lined with jamun trees. Their purple fruit ripens around the monsoon.'],
- lodhi:['Lodhi Garden opened in 1936 as Lady Willingdon Park, named after the Viceroy’s wife. It was renamed after independence.','The tombs in Lodhi Garden are from the Sayyid and Lodi dynasties, who ruled Delhi in the 1400s and early 1500s.','Sheesh Gumbad, the “glass dome”, is named for the blue glazed tiles that once covered it.','Sikandar Lodi’s tomb, finished around 1518, is one of the first garden tombs in India.','Athpula, the stone bridge in Lodhi Garden, was built in Emperor Akbar’s time in the 1500s.','Before the park, the village of Khairpur stood among these tombs. Its people were moved out to make the garden.','Lodhi Garden is a favourite birding spot: look for rose-ringed parakeets, Indian grey hornbills and spotted owlets.','The tall, narrow “ashoka” trees in Delhi gardens are usually false ashoka, Polyalthia longifolia, not the true ashoka.','The Asian koel’s rising “ku-oo” call is the sound of a Delhi summer. In winter it goes quiet.'],
- qutub:['Qutub Minar is about 72.5 metres tall, the tallest brick minaret in the world.','Qutb-ud-din Aibak began the Qutub Minar around 1199. His successor Iltutmish added three more storeys.','Lightning damaged the top of the Qutub Minar in the 1300s, and Firoz Shah Tughlaq rebuilt it using white marble.','The Iron Pillar is about 1,600 years old and has barely rusted, thanks to the phosphorus in its iron.','The Iron Pillar’s Sanskrit inscription, in Brahmi script, is from the 4th or 5th century and names a king called Chandra.','The Alai Minar was meant to be twice as tall as the Qutub, but Alauddin Khalji died and it stopped at one storey.','Alai Darwaza (1311) is one of the first buildings in India with true arches and a true dome.','Many pillars in the Quwwat-ul-Islam mosque came from older temples and still show bell-and-chain carvings.','In 1828 a British engineer put a cupola on top of the Qutub. It was taken down in 1848 and now sits on the lawn: “Smith’s Folly”.','The Qutub Minar and its monuments became a UNESCO World Heritage Site in 1993.'],
- smog:['In winter, cold still air traps smoke near the ground over Delhi. This is called a temperature inversion.','On India’s Air Quality Index, anything above 400 is “Severe”.','In October and November, smoke from burning crop stubble in Punjab and Haryana drifts over Delhi.','GRAP, the Graded Response Action Plan, adds stricter rules, like construction bans, as Delhi’s air gets worse.','Delhi tried the odd-even rule in 2016: cars could drive only on alternate days, by number plate.','Dense winter fog in Delhi, called kohra, can delay hundreds of flights and trains.','PM2.5 particles are about 30 times thinner than a human hair, small enough to reach deep into the lungs.'],
+ sparrow:['India was once called “sone ki chidiya”, the golden bird, for its riches.','The house sparrow became Delhi’s state bird in 2012, to help bring it back to the city.','World Sparrow Day is March 20. It was started by the Nature Forever Society, an Indian bird conservation group.','Male house sparrows have a grey cap, a black bib and chestnut stripes. Females are plain brown with a pale stripe over the eye.','Sparrows nest in holes and nooks in buildings. Old Delhi’s crumbling walls suited them; sealed glass towers don’t.','Sparrow chicks are fed insects, not grain. Fewer insects in the city means fewer chicks.','In Hindi a sparrow is a gauraiya, or just chidiya.','Sparrows take dust baths: they fluff up and wriggle in dry dirt to keep their feathers clean.','A wooden nest box with a small round hole gives sparrows a safe place to raise chicks.'],
+ chowk:['Opposite the Red Fort, the Jain Lal Mandir runs a free hospital just for birds. It started in a single room in 1929.','Ghantewala sweet shop opened in Chandni Chowk in 1790, shut in 2015, and came back in 2024. Its sohan halwa was famous.','Khari Baoli, at the west end of Chandni Chowk, is Asia’s biggest wholesale spice market. The air is thick with chilli.','Daulat ki chaat, a cloud of whipped milk froth with saffron and silver leaf, is a winter-morning treat in Old Delhi.','In Old Delhi people toss scraps of meat to black kites from the rooftops, one reason Delhi has so many of them.','Kites (patang) fill the Old Delhi sky around Independence Day. Glass-coated “Chinese manjha” string is banned because it injures birds.','Chandni Chowk, the “moonlit square”, was laid out in 1650 by Princess Jahanara, Shah Jahan’s daughter.','A canal once ran down the middle of Chandni Chowk, and its pool reflected the moonlight.','Old Famous Jalebi Wala, near Gurudwara Sis Ganj, has been frying jalebis since 1884.','The Red Fort was built by Shah Jahan between 1638 and 1648. It is a UNESCO World Heritage Site.','Every Independence Day the Prime Minister raises the flag at the Red Fort and speaks from its ramparts.','Jama Masjid was built by Shah Jahan between 1650 and 1656. Its domes are white marble striped with black.','Gurudwara Sis Ganj Sahib marks where Guru Tegh Bahadur, the ninth Sikh Guru, was martyred in 1675.','Kabootarbaazi, flying flocks of pigeons from the rooftops, is an old Purani Dilli hobby.','Paranthe Wali Gali has been frying stuffed parathas in ghee since the 1870s.','The black tanks on Delhi rooftops store water, because the taps only run for a few hours a day in many areas.'],
+ gate:['The canopy behind India Gate held a statue of King George V until 1968. He now stands in Coronation Park in north Delhi.','To keep monkeys away, Delhi’s civic bodies have hired men who imitate the call of the langur. They did it again for the G20 summit in 2023.','The BSF camel contingent has marched in the Republic Day parade since 1976. In 2023 it had women riders for the first time.','On Republic Day, jets fly over Kartavya Path trailing saffron, white and green smoke.','In winter, Delhi’s moongphali sellers keep a small clay pot of hot coals on top of the peanuts to keep them warm.','India Gate, 42 metres tall, was designed by Edwin Lutyens and unveiled in 1931.','More than 13,000 names of soldiers who died in the First World War and the Third Anglo-Afghan War are carved on India Gate.','The Amar Jawan Jyoti flame burned under India Gate from 1972. In 2022 it was merged with the flame at the National War Memorial next door.','Rajpath, the avenue from Rashtrapati Bhavan to India Gate, was renamed Kartavya Path in 2022.','Since 2022 a granite statue of Netaji Subhas Chandra Bose has stood under the canopy behind India Gate.','The Republic Day parade on January 26 rolls down Kartavya Path toward India Gate.','The shallow bowl on top of India Gate was meant to be filled with burning oil on anniversaries.','“MCMXIV” and “MCMXIX” on India Gate are 1914 and 1919 in Roman numerals, the years of the war it remembers.','Kartavya Path is lined with jamun trees. Their purple fruit ripens around the monsoon.'],
+ lodhi:['Ducks and geese live on the lake in Lodhi Garden, near the Athpula bridge.','Across Lodhi Road, Lodhi Colony became India’s first open-air public art district in 2015, with dozens of murals.','Spotted owlets, tiny owls with white-spotted backs, roost in the old tombs of Lodhi Garden.','Lodhi Garden opened in 1936 as Lady Willingdon Park, named after the Viceroy’s wife. It was renamed after independence.','The tombs in Lodhi Garden are from the Sayyid and Lodi dynasties, who ruled Delhi in the 1400s and early 1500s.','Sheesh Gumbad, the “glass dome”, is named for the blue glazed tiles that once covered it.','Sikandar Lodi’s tomb, finished around 1518, is one of the first garden tombs in India.','Athpula, the stone bridge in Lodhi Garden, was built in Emperor Akbar’s time in the 1500s.','Before the park, the village of Khairpur stood among these tombs. Its people were moved out to make the garden.','Lodhi Garden is a favourite birding spot: look for rose-ringed parakeets, Indian grey hornbills and spotted owlets.','The tall, narrow “ashoka” trees in Delhi gardens are usually false ashoka, Polyalthia longifolia, not the true ashoka.','The Asian koel’s rising “ku-oo” call is the sound of a Delhi summer. In winter it goes quiet.'],
+ qutub:['Legend says if you stand with your back to the Iron Pillar and wrap your arms around it until your fingers touch, your wish comes true. It is fenced off now.','The Qutub Minar’s 379-step staircase has been closed to visitors since a stampede in 1981.','Next door in Mehrauli Archaeological Park, the Jamali Kamali mosque and tomb are one of Delhi’s favourite ghost stories.','Qutub Minar is about 72.5 metres tall, the tallest brick minaret in the world.','Qutb-ud-din Aibak began the Qutub Minar around 1199. His successor Iltutmish added three more storeys.','Lightning damaged the top of the Qutub Minar in the 1300s, and Firoz Shah Tughlaq rebuilt it using white marble.','The Iron Pillar is about 1,600 years old and has barely rusted, thanks to the phosphorus in its iron.','The Iron Pillar’s Sanskrit inscription, in Brahmi script, is from the 4th or 5th century and names a king called Chandra.','The Alai Minar was meant to be twice as tall as the Qutub, but Alauddin Khalji died and it stopped at one storey.','Alai Darwaza (1311) is one of the first buildings in India with true arches and a true dome.','Many pillars in the Quwwat-ul-Islam mosque came from older temples and still show bell-and-chain carvings.','In 1828 a British engineer put a cupola on top of the Qutub. It was taken down in 1848 and now sits on the lawn: “Smith’s Folly”.','The Qutub Minar and its monuments became a UNESCO World Heritage Site in 1993.'],
+ smog:['Delhi’s ₹22 crore smog tower at Connaught Place opened in 2021 and has been shut down several times since.','Anti-smog guns are trucks with cannons that spray a fine mist of water to bring dust down.','In winter, cold still air traps smoke near the ground over Delhi. This is called a temperature inversion.','On India’s Air Quality Index, anything above 400 is “Severe”.','In October and November, smoke from burning crop stubble in Punjab and Haryana drifts over Delhi.','GRAP, the Graded Response Action Plan, adds stricter rules, like construction bans, as Delhi’s air gets worse.','Delhi tried the odd-even rule in 2016: cars could drive only on alternate days, by number plate.','Dense winter fog in Delhi, called kohra, can delay hundreds of flights and trains.','PM2.5 particles are about 30 times thinner than a human hair, small enough to reach deep into the lungs.'],
  night:['From Delhi, at 28.6° north, the Pole Star sits about 28.6 degrees above the horizon.','On winter evenings Orion rises in the east after sunset.','In old Indian star lore Orion was a deer, Mriga, and the three belt stars were the arrow that hit it.','Sirius, the brightest star in the night sky, is called Lubdhaka, the hunter, in Sanskrit.','City lights and haze hide most of Delhi’s stars. After a good rain you can see many more.']};
 const fIdx={};
 function fact(){let k=mode==='smog'?'smog':place;const r=Math.random();if(nightW()>.5&&r<.45)k='night';else if(r<.3)k='sparrow';const L=FACTS[k];if(fIdx[k]==null)fIdx[k]=Math.random()*L.length|0;return L[fIdx[k]++%L.length]}
@@ -162,8 +165,13 @@ function drawSky(){const p=dayC%1,[a,b,k]=seg(SKY,p),c=a[1].map((v,i)=>mix(v,b[1
     const gg=x.createRadialGradient(sp.x,sp.y,4,sp.x,sp.y,60);gg.addColorStop(0,`rgba(255,${220-low*60|0},${150-low*70|0},${.55*haze})`);gg.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=gg;x.fillRect(sp.x-60,sp.y-60,120,120);
     x.fillStyle=`rgba(255,${240-low*90|0},${190-low*110|0},${haze})`;x.beginPath();x.arc(sp.x,sp.y,15,0,7);x.fill()}
   // black kites (cheel) soaring in slow circles, the bird you see over every part of Delhi
+  flypast();
   if(n<.6)for(let i=0;i<3;i++){const a=t/240+i*2.1,cx=70+i*110+Math.sin(t/900+i)*30,kx=cx+Math.cos(a)*40,ky=70+i*22+Math.sin(a)*14;cheel(kx,ky,.8+i*.12,Math.cos(a)<0?-1:1,1-n)}
 }
+function flypast(){if(!fly)return;const jx=fly.x;for(let k=0;k<5;k++){const ox=Math.abs(k-2)*16,oy=(k-2)*9,px=jx+ox,py=105+oy;
+    const c=k===1?'#ff9933':k===2?'#ffffff':k===3?'#138808':null;if(c){const g=x.createLinearGradient(px,0,W+40,0);g.addColorStop(0,c);g.addColorStop(1,c+'00');x.fillStyle=g;x.globalAlpha=.85;x.fillRect(px+8,py-2.5,W+40-px,5);x.globalAlpha=1}
+    x.fillStyle='#5a6470';x.beginPath();x.moveTo(px-9,py);x.lineTo(px+7,py-2);x.lineTo(px+9,py);x.lineTo(px+7,py+2);x.fill();x.beginPath();x.moveTo(px-1,py);x.lineTo(px+5,py-7);x.lineTo(px+7,py-6);x.lineTo(px+4,py);x.lineTo(px+7,py+6);x.lineTo(px+5,py+7);x.fill()}
+  seen('flypast',jx)}
 function cheel(px,py,s,d,a){x.save();x.globalAlpha=a*.75;x.translate(px,py);x.scale(s*d,s);x.fillStyle='#3a2f2a';x.beginPath();x.moveTo(-14,-1);x.quadraticCurveTo(-7,-5,0,0);x.quadraticCurveTo(7,-5,14,-1);x.quadraticCurveTo(7,-1,1,2);
   x.lineTo(-3,7);x.lineTo(-1,7.5);x.lineTo(0,5.6);x.lineTo(1,7.5);x.lineTo(3,7);x.lineTo(-1,2);x.quadraticCurveTo(-7,-1,-14,-1);x.fill();x.restore()}
 
@@ -216,7 +224,7 @@ function sisGanj(cx,b){x.fillStyle='#f4efe4';x.fillRect(cx-42,b-52,84,52);x.fill
   x.fillStyle='#1c2a6e';x.beginPath();x.arc(nx+8,b-118,2.2,0,7);x.fill();lit(cx,b-60,40,'255,215,120')}
 const SIGNS=['Gupta Sweets','जैन साड़ी','Agarwal Bros','मिठाई','Chaat Corner','Sharma Tailors','Mobile Repair','शुद्ध घी','Kapoor Cloth','Lassi','अतर','Bansal Steel','Shaadi Cards','चाय'];
 const FACADE=['#e7c27a','#d98c6a','#9cc2b0','#e3a1a8','#c9b6d9','#f0e0b8','#8fb3d1','#e8b25c'];
-function haveli(i,px,b){const w=66,h=72+hs(i)*42,c=FACADE[Math.floor(hs(i+.1)*FACADE.length)];
+function haveli(i,px,b){const w=66,h=72+hs(i)*42,c=(((i%23)+23)%23)===19?'#b54a32':FACADE[Math.floor(hs(i+.1)*FACADE.length)];
   x.fillStyle=c;x.fillRect(px,b-h,w,h);x.fillStyle='#00000018';x.fillRect(px+w-6,b-h,6,h);
   const fl=Math.floor((h-38)/34);for(let f=0;f<fl;f++){const y=b-46-f*34;
     if(hs(i*3+f)<.4){x.fillStyle='#7a4a2a';x.fillRect(px+6,y-2,w-12,3);x.fillStyle='#5a3a22';for(let k=0;k<6;k++)x.fillRect(px+8+k*10,y-12,1.4,10);x.fillRect(px+6,y-13,w-12,2)}
@@ -228,6 +236,13 @@ function haveli(i,px,b){const w=66,h=72+hs(i)*42,c=FACADE[Math.floor(hs(i+.1)*FA
   let sign=SIGNS[Math.floor(hs(i+.4)*SIGNS.length)],sc='#ffd84a',tc='#a3161a';const m=((i%23)+23)%23;
   if(m===5){sign='Old Famous Jalebi Wala';sc='#c8161d';tc='#ffe08a';said.jalebiX=px}
   else if(m===14){sign='Paranthe Wali Gali';sc='#1f5aa8';tc='#fff';said.paranthaX=px}
+  else if(m===2){sign='Khari Baoli · मसाले';sc='#6a160e';tc='#ffcf6a';said.mirchiX=px;
+    const SP=['#c8261a','#e8a21a','#8a5a2a','#9a1a12','#d8c070'];for(let k=0;k<5;k++){x.fillStyle=SP[k];x.beginPath();x.ellipse(px+12+k*10.5,b-10,5.5,7,0,PI,0);x.fill();x.fillStyle='#d8c8a0';x.fillRect(px+7+k*10.5,b-10,11,10)}
+    x.fillStyle='#c8261a';for(let k=0;k<10;k++){const dy=(t*.35+k*17)%46;x.globalAlpha=.6*(1-dy/46);x.fillRect(px+10+hs(k)*46+Math.sin(t/20+k)*4,b-16-dy,1.6,1.6)}x.globalAlpha=1}
+  else if(m===9){sign='Ghantewala · 1790';sc='#f4e6c0';tc='#7a3a10';said.ghantaX=px;const sw=Math.sin(t/14)*.3;x.save();x.translate(px+w-9,b-37);x.rotate(sw);x.fillStyle='#d9a93a';x.beginPath();x.moveTo(-4,7);x.quadraticCurveTo(-4,0,0,0);x.quadraticCurveTo(4,0,4,7);x.fill();x.beginPath();x.arc(0,8,1.2,0,7);x.fill();x.restore()}
+  else if(m===19){sign='Charity Birds Hospital';sc='#fffaf0';tc='#c8161d';said.hospX=px;x.fillStyle='#c8161d';x.fillRect(px+w/2-1.5,b-h-14,3,10);x.fillRect(px+w/2-5,b-h-10.5,10,3)}
+  else if(m===11){said.feedX=px;person(px+18,b-h,'#f4f4f0',.9,false);x.strokeStyle='#8a5a3c';x.lineWidth=1.4;x.beginPath();x.moveTo(px+20,b-h-14);x.lineTo(px+25,b-h-22);x.stroke();
+    const a=t/26;cheel(px+26+Math.cos(a)*26,b-h-36-Math.abs(Math.sin(a))*34,1,Math.sin(a)>0?1:-1,1);cheel(px+10+Math.cos(a+2)*36,b-h-60-Math.abs(Math.sin(a+2))*20,.8,Math.sin(a+2)>0?1:-1,1)}
   x.fillStyle=sc;x.fillRect(px+2,b-50,w-4,13);x.fillStyle=tc;x.font=`800 ${sign.length>14?6.2:8}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(sign,px+w/2,b-43.2,w-8);
   if(nightW()>.2){lit(px+w/2,b-28,26,'255,200,120')}}
 function wires(s,b){x.strokeStyle='#1d1715';x.lineWidth=.7;const cw=66,i0=Math.floor(s/cw);for(let i=i0;i<i0+7;i++){const px=i*cw-s;for(let k=0;k<4;k++){const y1=b-118+k*6+hs(i+k)*20,y2=b-110+k*7+hs(i+k+1)*20;x.beginPath();x.moveTo(px,y1);x.quadraticCurveTo(px+cw/2,Math.max(y1,y2)+10+k*3,px+cw,y2);x.stroke()}}}
@@ -236,15 +251,18 @@ function drawChowk(){const s1=sX*.1,s2=sX*.45;
   const P=1000;let px=wrapX(150,s1,P);if(px>-260&&px<W+260){redFort(px,402);seen('fort',px)}
   px=wrapX(560,s1,P);if(px>-120&&px<W+120){jamaMasjid(px,402);seen('masjid',px)}
   px=wrapX(860,s1,P);if(px>-80&&px<W+80){sisGanj(px,402);seen('sisganj',px)}
-  rooftops(sX*.2,410,'#a98a78',.8);
+  if(mode==='smog'){px=wrapX(380,s1,P);if(px>-30&&px<W+30){smogTower(px,402);seen('smogtower',px)}}
+  rooftops(sX*.2,410,'#a98a78',.8);patangs();
   // pigeons wheeling over the rooftops (kabootarbaazi)
   for(let i=0;i<9;i++){const a=t/50+i*.7,fx=(W*.6+Math.cos(t/300)*80)+Math.cos(a)*30+i*4,fy=200+Math.sin(a*1.3)*16+i*2;x.fillStyle='#4a4a55';x.beginPath();x.moveTo(fx-3,fy);x.lineTo(fx,fy-1.5*Math.sin(t/3+i));x.lineTo(fx+3,fy);x.lineTo(fx,fy+1);x.fill()}
   hazeLayer(330,420,.2);
-  const cw=66,i0=Math.floor(s2/cw);said.jalebiX=said.paranthaX=null;for(let i=i0;i<i0+7;i++)haveli(i,i*cw-s2,GROUND);wires(s2,GROUND);
-  if(said.jalebiX!=null)seen('jalebi',said.jalebiX+33);if(said.paranthaX!=null)seen('parantha',said.paranthaX+33);
+  const cw=66,i0=Math.floor(s2/cw);for(const k of['jalebi','parantha','mirchi','ghanta','hosp','feed'])said[k+'X']=null;for(let i=i0;i<i0+7;i++)haveli(i,i*cw-s2,GROUND);wires(s2,GROUND);
+  for(const[k,c]of[['jalebi','jalebi'],['parantha','parantha'],['ghanta','ghanta'],['hosp','hospital'],['feed','cheelfeed']])if(said[k+'X']!=null)seen(c,said[k+'X']+33);
   if(DIWALI&&nightW()>.3)for(let i=0;i<40;i++){const lx=((i*23-s2)%(W+40)+W+40)%(W+40)-20;lit(lx,GROUND-112+Math.sin(i*1.7+lx*.05)*4,0,'d')}}
 function groundChowk(){x.fillStyle='#b8836a';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#9a6a55';for(let i=0;i<14;i++){const px=((i*34-sX)%(W+34)+W+34)%(W+34)-34;x.fillRect(px,GROUND,1.5,H-GROUND)}
-  x.fillStyle='#8a5a48';x.fillRect(0,GROUND,W,4);x.fillStyle='#cfa088';x.fillRect(0,GROUND+28,W,2)}
+  x.fillStyle='#8a5a48';x.fillRect(0,GROUND,W,4);x.fillStyle='#cfa088';x.fillRect(0,GROUND+28,W,2);
+  props(j=>{if(mode==='smog'&&((j%4)+4)%4===1)return'smoggun';const r=hs(j*1.31+5);return WINTER&&morning()&&r<.35?'daulat':WINTER&&r<.55?'moong':r<.75?'cow':null},280);
+  props(j=>hs(j*3.1+2)<.45?'rickshaw':null,330,sX-t*.5)}
 
 // ---------------- INDIA GATE ----------------
 const SB='#dcbf94',SBd='#b99a70',SBr='#b8654a';
@@ -267,7 +285,8 @@ function balloons(px,b){person(px,b,'#7a5ad0',1,false);const C=['#ff4f6a','#ffd2
 function drawGate(){const s1=sX*.08,s2=sX*.45;
   x.fillStyle='#5f7a4a';for(let i=0;i<24;i++){const px=((i*22-sX*.05)%(W+44)+W+44)%(W+44)-22;blob(px,392,14,10,'#4f6a3e',i)}
   const P=1100;let px=wrapX(760,s1,P);if(px>-120&&px<W+120){rashtrapati(px,398);seen('rb',px)}
-  px=wrapX(290,s1,P);if(px>-80&&px<W+80){indiaGate(px,430);seen('gate',px)}px=wrapX(420,s1,P);if(px>-40&&px<W+40){canopy(px,430);seen('canopy',px)}
+  px=wrapX(290,s1,P);if(px>-80&&px<W+80){indiaGate(px,430);seen('gate',px)}px=wrapX(420,s1,P);if(px>-40&&px<W+40){canopy(px,430);seen('canopy',px);seen('george',px-70)}
+  if(mode==='smog'){px=wrapX(600,s1,P);if(px>-30&&px<W+30){smogTower(px,428);seen('smogtower',px)}}patangs();
   hazeLayer(320,420,WINTER?.4:.2);
   x.fillStyle='#7d9a58';x.fillRect(0,428,W,72);x.fillStyle='#6f8c4c';for(let i=0;i<30;i++){const gx=((i*41-s2*.6)%(W+40)+W+40)%(W+40)-20;x.fillRect(gx,436+(i%5)*12,10,1.2)}
   x.fillStyle='#7fb3c8';x.fillRect(0,470,W,10);x.fillStyle='#a8d4e2';for(let i=0;i<8;i++){const wx=((i*60-s2)%(W+60)+W+60)%(W+60)-30;x.fillRect(wx,473,14,1)}
@@ -275,7 +294,8 @@ function drawGate(){const s1=sX*.08,s2=sX*.45;
     if(r<.25){iceCart(px2+40,470,['#3a6ad0','#e8343a','#2fa86a'][i%3])}else if(r<.4){balloons(px2+30,468);seen('balloon',px2+30)}else if(r<.75){person(px2+20,466,['#e8343a','#ffcf3a','#3a8fd6','#ff7ab0','#2fa86a'][i%5],.9,false);person(px2+30,466,['#7a3fd0','#fff4e0','#e86a2a'][i%3],.8,false)}
     else{x.fillStyle='#ffffff';x.beginPath();x.ellipse(px2+40,474,8,3,0,0,7);x.fill();x.fillStyle='#ff6a3a';x.fillRect(px2+37,467,6,5)}
     x.fillStyle='#4a4a48';x.fillRect(px2+80,440,1.6,30);x.fillStyle='#fff3c8';x.beginPath();x.arc(px2+80.8,439,3,0,7);x.fill();lit(px2+80.8,439,22,'255,225,160')}}
-function groundGate(){x.fillStyle='#b85a46';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#a04c3a';for(let i=0;i<20;i++){const px=((i*24-sX)%(W+24)+W+24)%(W+24)-24;x.fillRect(px,GROUND+6,22,10);x.fillRect(px+11,GROUND+20,22,10)}x.fillStyle='#e8d6b8';x.fillRect(0,GROUND,W,3)}
+function groundGate(){x.fillStyle='#b85a46';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#a04c3a';for(let i=0;i<20;i++){const px=((i*24-sX)%(W+24)+W+24)%(W+24)-24;x.fillRect(px,GROUND+6,22,10);x.fillRect(px+11,GROUND+20,22,10)}x.fillStyle='#e8d6b8';x.fillRect(0,GROUND,W,3);
+  props(j=>{if(mode==='smog'&&((j%4)+4)%4===1)return'smoggun';if(runCamel&&((j%5)+5)%5===2)return'camels';if(runLangur&&((j%6)+6)%6===4)return'langur';const r=hs(j*1.7+3);return r<.4?(WINTER?'moong':'bhutta'):null},280)}
 
 // ---------------- LODHI GARDEN ----------------
 const QZ='#a99d88',QZd='#8a7f6c',QZl='#c4b9a2';
@@ -285,14 +305,19 @@ function baraGumbad(cx,b,sheesh){const w=78;x.fillStyle=QZ;x.fillRect(cx-w/2,b-7
   if(sheesh){x.fillStyle='#3aa0b8';for(let i=0;i<14;i++)x.fillRect(cx-w/2+3+i*5.4,b-70,3,3);for(let i=0;i<6;i++)x.fillRect(cx-16+i*6,b-58,3,3)}
   x.fillStyle=QZ;x.fillRect(cx-26,b-84,52,10);x.fillStyle=sheesh?'#9c9484':QZl;x.beginPath();x.arc(cx,b-84,27,PI,0);x.fill();x.fillStyle='#00000014';x.beginPath();x.arc(cx,b-84,27,PI*1.5,0);x.lineTo(cx,b-84);x.fill();
   x.fillStyle=QZd;x.fillRect(cx-1,b-118,2,8);x.beginPath();x.arc(cx,b-113,2.6,0,7);x.fill();
+  if(!sheesh&&nightW()>.5){const bl=Math.floor(t/90)%7===0?0:1;x.fillStyle='#6a5a48';x.beginPath();x.ellipse(cx+25,b-52,4,4.6,0,0,7);x.fill();if(bl){x.fillStyle='#ffd23a';x.beginPath();x.arc(cx+23.6,b-54,1.3,0,7);x.arc(cx+26.4,b-54,1.3,0,7);x.fill();lit(cx+25,b-54,8,'255,230,120')}seen('owl',cx+25)}
   if(!sheesh)for(const sd of[-1,1]){x.fillStyle=QZ;x.fillRect(cx+sd*(w/2-4)-3,b-84,6,12);x.beginPath();x.arc(cx+sd*(w/2-4),b-84,3.4,PI,0);x.fill()}
   lit(cx,b-40,40,'255,220,160')}
 function shahTomb(cx,b){x.fillStyle=QZd;x.fillRect(cx-56,b-8,112,8);
   const faces=[[-52,-22,.55],[-22,22,1],[22,52,.55]];for(const[l,r,k]of faces){x.fillStyle=k<1?QZd:QZ;x.fillRect(cx+l,b-50,r-l,42);const n=3;for(let i=0;i<n;i++){const aw=(r-l)/n*.6;x.fillStyle='#4a4238';archPath(cx+l+(r-l)/n*(i+.2),b-8,aw,26*k+8);x.fill()}}
   x.fillStyle=QZl;x.fillRect(cx-56,b-54,112,5);for(const px of[-40,0,40])chhatri(cx+px,b-54,1.3,QZ);
   x.fillStyle=QZ;x.fillRect(cx-24,b-64,48,10);x.fillStyle=QZl;x.beginPath();x.arc(cx,b-64,25,PI,0);x.fill();x.fillStyle=QZd;x.fillRect(cx-1,b-96,2,8);x.beginPath();x.arc(cx,b-91,2.4,0,7);x.fill();lit(cx,b-30,36,'255,220,160')}
-function athpula(px,b){x.fillStyle='#7aa8b0';x.fillRect(px-80,b-6,160,10);x.fillStyle=QZ;x.fillRect(px-70,b-20,140,8);for(let i=0;i<7;i++){x.fillStyle=QZ;x.fillRect(px-70+i*20,b-12,6,12)}
+function athpula(px,b){x.fillStyle='#7aa8b0';x.fillRect(px-80,b-6,160,10);for(let k=0;k<3;k++){const dx=px-60+k*14+Math.sin(t/40+k)*6,dy=b-3+Math.sin(t/12+k)*.6;x.fillStyle='#f8f6f0';x.beginPath();x.ellipse(dx,dy,4,2.2,0,0,7);x.fill();x.beginPath();x.arc(dx+3.4,dy-2.6,1.7,0,7);x.fill();x.fillStyle='#ff9a2a';x.fillRect(dx+4.6,dy-2.8,2,1)}seen('ducks',px-60);x.fillStyle=QZ;x.fillRect(px-70,b-20,140,8);for(let i=0;i<7;i++){x.fillStyle=QZ;x.fillRect(px-70+i*20,b-12,6,12)}
   x.fillStyle=QZd;x.fillRect(px-70,b-22,140,2)}
+// a Lodhi Colony mural wall: a big painted face in profile, flowers and a sun, like the St+art walls across the road
+function mural(px,b){x.fillStyle='#e8dcc8';x.fillRect(px-36,b-46,72,46);x.fillStyle='#ff7a3a';x.fillRect(px-36,b-46,72,46*.45);x.fillStyle='#3a6ad0';x.fillRect(px-36,b-25,72,25);
+  x.fillStyle='#ffd23a';x.beginPath();x.arc(px+20,b-34,8,0,7);x.fill();x.fillStyle='#2a1a3a';x.beginPath();x.moveTo(px-30,b);x.lineTo(px-30,b-30);x.quadraticCurveTo(px-14,b-42,px-6,b-30);x.lineTo(px-2,b-26);x.lineTo(px-6,b-24);x.quadraticCurveTo(px-4,b-18,px-8,b-14);x.lineTo(px-6,b);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.arc(px-12,b-30,1.6,0,7);x.fill();const F=['#ff3d8a','#ffd23a','#2fd06a','#fff'];for(let k=0;k<7;k++){x.fillStyle=F[k%4];x.beginPath();x.arc(px+4+k*4.4,b-10+Math.sin(k*1.7)*5,2.2,0,7);x.fill()}x.strokeStyle='#5a4a3a';x.lineWidth=1;x.strokeRect(px-36,b-46,72,46)}
 function yogaUncle(px,b){const p=Math.floor(t/120)%2;x.fillStyle='#d6603a';x.fillRect(px-10,b-2,22,2);x.fillStyle='#f4f4f0';
   if(p){x.beginPath();x.roundRect(px-4,b-16,7,10,2);x.fill();x.fillStyle='#8a5a3c';x.beginPath();x.arc(px,b-19,2.6,0,7);x.fill();x.strokeStyle='#8a5a3c';x.lineWidth=1.4;x.beginPath();x.moveTo(px-3,b-14);x.lineTo(px-1,b-25);x.moveTo(px+2,b-14);x.lineTo(px,b-25);x.stroke();x.fillStyle='#2a2a33';x.fillRect(px-6,b-6,13,4)}
   else{x.beginPath();x.moveTo(px-8,b-2);x.lineTo(px,b-12);x.lineTo(px+8,b-2);x.lineTo(px+5,b-2);x.lineTo(px,b-8);x.lineTo(px-5,b-2);x.fill();x.fillStyle='#8a5a3c';x.beginPath();x.arc(px-7,b-4,2.2,0,7);x.fill()}}
@@ -305,12 +330,14 @@ function drawLodhi(){const s1=sX*.1,s2=sX*.45;
   x.fillStyle='#6f9450';x.fillRect(0,418,W,82);
   const cw=110,i0=Math.floor(s2/cw);for(let i=i0;i<i0+5;i++){const px2=i*cw-s2,r=hs(i+3);
     blob(px2+15,430,20,22,'#3d6a34',i);x.fillStyle='#5a4030';x.fillRect(px2+13,440,4,18);
-    if(r<.22){athpula(px2+60,478);seen('athpula',px2+60)}else if(r<.45){yogaUncle(px2+60,480);seen('yoga',px2+60)}
+    if(r<.22){athpula(px2+60,478);seen('athpula',px2+60)}else if(r<.38){yogaUncle(px2+60,480);seen('yoga',px2+60)}
+    else if(r<.52){mural(px2+60,486);seen('mural',px2+60)}
     else if(r<.8){for(let k=0;k<2;k++){const jx=((px2+40+k*24-t*.4)%cw+cw)%cw+px2;person(jx,482,['#ff5d8f','#3a8fd6','#ffcf3a','#f4f4f0'][(i+k)%4],.85,true)}}
     else{x.fillStyle='#7a5a3a';x.fillRect(px2+50,470,24,3);x.fillRect(px2+52,473,2,6);x.fillRect(px2+70,473,2,6);person(px2+58,472,'#c94f4f',.8,false);person(px2+66,472,'#e8e0c8',.8,false)}}
   // rose-ringed parakeets dashing across
   for(let i=0;i<2;i++){const px3=W+40-((t*1.6+i*260)%(W+200)),py3=230+i*40+Math.sin(t/9+i)*3;x.fillStyle='#4fc04a';x.beginPath();x.ellipse(px3,py3,5,2.4,0,0,7);x.fill();x.fillRect(px3+3,py3-.5,9,1.2);x.fillStyle='#d83a2a';x.fillRect(px3-6,py3-.5,1.6,1.4);if(i===0&&px3>40&&px3<W-40)seen('tota',px3)}}
-function groundLodhi(){x.fillStyle='#b89a72';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#6f9450';x.fillRect(0,GROUND,W,5);x.fillStyle='#a5875f';for(let i=0;i<40;i++){const px=((i*19-sX)%(W+20)+W+20)%(W+20)-10;x.fillRect(px,GROUND+10+(i*7)%40,2,2)}}
+function groundLodhi(){x.fillStyle='#b89a72';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#6f9450';x.fillRect(0,GROUND,W,5);x.fillStyle='#a5875f';for(let i=0;i<40;i++){const px=((i*19-sX)%(W+20)+W+20)%(W+20)-10;x.fillRect(px,GROUND+10+(i*7)%40,2,2)}
+  props(j=>{if(mode==='smog'&&((j%4)+4)%4===1)return'smoggun';const r=hs(j*2.3+1);return morning()&&r<.4?'laugh':r<.65?'dog':null},280)}
 
 // ---------------- QUTUB MINAR ----------------
 const QS='#b4553a',QSd='#8e3f2a',QSl='#cf7a5a',QM='#ece2d2';
@@ -335,19 +362,54 @@ function screenArch(px,b){x.fillStyle=QS;x.fillRect(px-34,b-96,68,96);x.fillStyl
 function squirrel(px,b){const hop=Math.abs(Math.sin(t/8+px))*3;x.fillStyle='#8a7560';x.beginPath();x.ellipse(px,b-3-hop,4,2.6,0,0,7);x.fill();x.beginPath();x.arc(px+4,b-5-hop,1.8,0,7);x.fill();x.beginPath();x.moveTo(px-3,b-4-hop);x.quadraticCurveTo(px-10,b-10-hop,px-6,b-12-hop);x.lineWidth=2.4;x.strokeStyle='#9a8670';x.stroke();x.strokeStyle='#efe2c8';x.lineWidth=.5;x.beginPath();x.moveTo(px-3,b-4-hop);x.lineTo(px+3,b-4.5-hop);x.stroke()}
 function drawQutub(){const s1=sX*.07,s2=sX*.45;
   for(let i=0;i<24;i++){const px=((i*22-sX*.04)%(W+44)+W+44)%(W+44)-22;blob(px,420-hs(i)*10,15,12,['#4d6a3f','#5a7548'][i%2],i+50)}
-  const P=1000;let px=wrapX(250,s1,P);if(px>-40&&px<W+40){qutubMinar(px,440);seen('minar',px)}
+  const P=1000;let px=wrapX(250,s1,P);if(px>-40&&px<W+40){qutubMinar(px,440);seen('minar',px);seen('stairs',px-80)}
   px=wrapX(520,s1,P);if(px>-40&&px<W+40){alaiDarwaza(px,440);seen('alai',px)}
   px=wrapX(800,s1,P);if(px>-50&&px<W+50){alaiMinar(px,440);seen('alaiminar',px)}
   hazeLayer(300,440,WINTER?.3:.15);
   x.fillStyle='#7d9a58';x.fillRect(0,438,W,62);
   const cw=120,i0=Math.floor(s2/cw);for(let i=i0;i<i0+5;i++){const px2=i*cw-s2,r=hs(i+7);
-    if(r<.3){screenArch(px2+60,488)}else if(r<.5){ironPillar(px2+60,488);seen('iron',px2+60)}
+    if(r<.3){screenArch(px2+60,488);if(nightW()>.5){const gy=440+Math.sin(t/30+i)*8;x.globalAlpha=.55+.2*Math.sin(t/12);x.fillStyle='#e8f0ff';x.beginPath();x.arc(px2+60,gy,7,PI,0);x.lineTo(px2+67,gy+14);for(let q=0;q<4;q++)x.lineTo(px2+67-q*4.6-2.3,gy+14-(q%2?0:4));x.closePath();x.fill();x.fillStyle='#1a1a2a';x.beginPath();x.arc(px2+57.5,gy-1,1.3,0,7);x.arc(px2+62.5,gy-1,1.3,0,7);x.fill();x.globalAlpha=1;seen('jamali',px2+60)}}else if(r<.5){ironPillar(px2+60,488);seen('iron',px2+60);seen('hug',px2)}
     else if(r<.62){x.fillStyle=QM;x.fillRect(px2+50,478,20,10);for(const px3 of[52,66])x.fillRect(px2+px3,466,2,12);x.fillRect(px2+48,462,24,4);x.beginPath();x.arc(px2+60,462,8,PI,0);x.fill();seen('folly',px2+60)}
     else{person(px2+40,488,['#e8343a','#ffcf3a','#3a8fd6','#ff7ab0'][i%4],.9,false);person(px2+52,488,'#2fa86a',.8,false)}
     squirrel(px2+95,492);if(r>.5&&r<.62)seen('squirrel',px2+95)}}
 function groundQutub(){x.fillStyle='#c7b296';x.fillRect(0,GROUND,W,H-GROUND);x.strokeStyle='#ab9578';x.lineWidth=1;for(let i=0;i<16;i++){const px=((i*30-sX)%(W+30)+W+30)%(W+30)-30;x.beginPath();x.moveTo(px,GROUND);x.lineTo(px,H);x.stroke()}
-  for(let r=0;r<3;r++){x.beginPath();x.moveTo(0,GROUND+14+r*16);x.lineTo(W,GROUND+14+r*16);x.stroke()}}
+  for(let r=0;r<3;r++){x.beginPath();x.moveTo(0,GROUND+14+r*16);x.lineTo(W,GROUND+14+r*16);x.stroke()}
+  props(j=>{if(mode==='smog'&&((j%4)+4)%4===1)return'smoggun';return hs(j*1.9+7)<.45?'selfie':null},280)}
 
+// kites over the rooftops: one or two most days, the whole sky in August
+function patangs(){const n=KITES?8:2,C=['#ff3d6a','#ffd23a','#3ab0ff','#7a3fd0','#2fd06a','#ff8a1c','#ffffff','#e8343a'];for(let i=0;i<n;i++){const kx=((i*97+60-sX*.12)%(W+120)+W+120)%(W+120)-60,ky=150+hs(i)*110+Math.sin(t/30+i)*6,sw=Math.sin(t/22+i)*.25;
+    x.strokeStyle='#ffffff66';x.lineWidth=.4;x.beginPath();x.moveTo(kx,ky+7);x.quadraticCurveTo(kx+30,ky+90,kx+50+hs(i+3)*40,420);x.stroke();
+    x.save();x.translate(kx,ky);x.rotate(sw);x.fillStyle=C[i%8];x.beginPath();x.moveTo(0,-8);x.lineTo(7,0);x.lineTo(0,8);x.lineTo(-7,0);x.fill();x.strokeStyle='#00000040';x.beginPath();x.moveTo(0,-8);x.lineTo(0,8);x.moveTo(-7,0);x.quadraticCurveTo(0,-4,7,0);x.stroke();
+    x.fillStyle=C[(i+3)%8];x.beginPath();x.moveTo(0,8);x.lineTo(-2,12);x.lineTo(2,12);x.fill();x.restore();if(i===0)seen('kite',kx)}}
+// the Connaught Place smog tower: a tall box with a wall of fans at the bottom (usually not spinning)
+function smogTower(cx,b){x.fillStyle='#9a9a96';x.fillRect(cx-13,b-120,26,120);x.fillStyle='#b8b8b2';x.fillRect(cx-15,b-124,30,6);x.fillStyle='#7a7a76';x.fillRect(cx-13,b-52,26,52);
+  x.fillStyle='#3a3a3a';for(let r=0;r<4;r++)for(let c=0;c<3;c++){x.beginPath();x.arc(cx-8+c*8,b-46+r*12,3.2,0,7);x.fill()}x.fillStyle='#e8e4da';x.font=`700 4px ${FONT}`;x.textAlign='center';x.fillText('SMOG TOWER',cx,b-112)}
+// ground-level life, parked along the road; one kind per stretch
+function props(kind,cw,sc){sc=sc==null?sX:sc;const i0=Math.floor(sc/cw)-1;for(let j=i0;j<i0+Math.ceil(W/cw)+3;j++){const k=kind(j),px=j*cw-sc+cw/2;if(k&&PROP[k]&&px>-80&&px<W+80){PROP[k](px,553,j);seen(k,px)}}}
+const morning=()=>dayC%1<.32;
+function cart(px,b,top){x.fillStyle='#7a5232';x.fillRect(px-16,b-16,32,4);x.fillStyle='#2a2a2a';x.beginPath();x.arc(px-10,b-5,5,0,7);x.arc(px+10,b-5,5,0,7);x.fill();x.fillStyle='#9a9a9a';x.beginPath();x.arc(px-10,b-5,1.5,0,7);x.arc(px+10,b-5,1.5,0,7);x.fill();top()}
+const PROP={
+ daulat:(px,b)=>{person(px+22,b-2,'#f4f4f0',.95,false);cart(px,b,()=>{x.fillStyle='#c9a24a';x.beginPath();x.ellipse(px,b-17,15,3,0,0,7);x.fill();for(let k=0;k<5;k++){x.fillStyle='#fffaf0';x.beginPath();x.arc(px-9+k*4.5,b-20-(k%2)*2,4.2,PI,0);x.fill()}x.fillStyle='#ffb43a';for(let k=0;k<4;k++)x.fillRect(px-8+k*5,b-24+(k%2),1.2,1.2);x.fillStyle='#d8dce0';for(let k=0;k<4;k++)x.fillRect(px-6+k*4.5,b-22,1.6,1)})},
+ moong:(px,b)=>{person(px-22,b-2,'#5a6a8a',.95,false);cart(px,b,()=>{x.fillStyle='#b07a3a';x.beginPath();x.ellipse(px,b-17,14,6,0,PI,0);x.fill();x.fillStyle='#8a4a22';x.beginPath();x.moveTo(px-4,b-22);x.lineTo(px+4,b-22);x.lineTo(px+3,b-28);x.lineTo(px-3,b-28);x.fill();x.fillStyle='#ff7a1a';x.beginPath();x.arc(px,b-28,2.4,PI,0);x.fill();
+   x.strokeStyle='#ffffff55';x.lineWidth=1;x.beginPath();x.moveTo(px,b-30);x.quadraticCurveTo(px+4*Math.sin(t/10),b-36,px,b-42);x.stroke();lit(px,b-28,14,'255,140,60')})},
+ bhutta:(px,b)=>{person(px-22,b-2,'#8a3a3a',.95,false);cart(px,b,()=>{x.fillStyle='#3a3a3a';x.fillRect(px-10,b-22,20,6);x.fillStyle='#ff6a1a';x.fillRect(px-9,b-22,18,2);for(let k=0;k<4;k++){x.fillStyle='#f0c84a';x.save();x.translate(px-7+k*5,b-24);x.rotate(.3);x.fillRect(-1.5,-6,3,8);x.restore()}x.strokeStyle='#ffffff55';x.lineWidth=1;x.beginPath();x.moveTo(px,b-26);x.quadraticCurveTo(px+4*Math.sin(t/10),b-32,px,b-38);x.stroke()})},
+ cow:(px,b)=>{x.fillStyle='#f2eee6';x.beginPath();x.ellipse(px,b-8,15,7,0,0,7);x.fill();x.beginPath();x.ellipse(px+15,b-12,5,4,.3,0,7);x.fill();x.strokeStyle='#d8c8a0';x.lineWidth=1.4;x.beginPath();x.moveTo(px+14,b-15);x.lineTo(px+12,b-19);x.moveTo(px+17,b-15);x.lineTo(px+19,b-19);x.stroke();x.fillStyle='#c8b8a8';x.beginPath();x.arc(px-4,b-10,3,0,7);x.fill();x.fillStyle='#ff8a1c';x.fillRect(px+10,b-11,4,1.4)},
+ rickshaw:(px,b)=>{const pd=Math.sin(t/5)*2;x.strokeStyle='#2a2a2a';x.lineWidth=1.4;for(const wx of[-14,-2,16]){x.beginPath();x.arc(px+wx,b-8,7,0,7);x.stroke()}
+   x.fillStyle='#2f7a5a';x.fillRect(px-18,b-22,18,8);x.fillStyle='#e8343a';x.beginPath();x.moveTo(px-20,b-38);x.quadraticCurveTo(px-9,b-44,px+2,b-38);x.lineTo(px,b-32);x.lineTo(px-18,b-32);x.fill();x.strokeStyle='#555';x.lineWidth=1;x.beginPath();x.moveTo(px-18,b-32);x.lineTo(px-18,b-22);x.moveTo(px,b-32);x.lineTo(px,b-22);x.moveTo(px,b-18);x.lineTo(px+16,b-14);x.stroke();
+   person(px-9,b-20,'#ff7ab0',.75,false);x.fillStyle='#4a4a5a';x.fillRect(px+6,b-30+pd*.2,5,9);x.fillStyle='#7a5a3c';x.beginPath();x.arc(px+9,b-33,2.4,0,7);x.fill();x.strokeStyle='#2a2a33';x.lineWidth=1.4;x.beginPath();x.moveTo(px+8,b-21);x.lineTo(px+10+pd,b-12);x.stroke()},
+ smoggun:(px,b)=>{x.fillStyle='#e8e4da';x.fillRect(px-24,b-18,30,12);x.fillStyle='#2f8a4a';x.fillRect(px+6,b-20,14,14);x.fillStyle='#9ad0e0';x.fillRect(px+12,b-18,6,5);x.fillStyle='#2a2a2a';x.beginPath();x.arc(px-16,b-5,4,0,7);x.arc(px+12,b-5,4,0,7);x.fill();
+   x.save();x.translate(px-10,b-18);x.rotate(-.7);x.fillStyle='#5a5a5a';x.fillRect(0,-3,18,6);x.restore();for(let k=0;k<26;k++){const d=((t*1.4+k*9)%120);x.globalAlpha=.5*(1-d/120);x.fillStyle='#ffffff';x.beginPath();x.arc(px-10+d*.6+Math.sin(k)*d*.15,b-30-d*.75+Math.cos(k)*d*.12,1.5+d*.05,0,7);x.fill()}x.globalAlpha=1},
+ langur:(px,b)=>{person(px+14,b-2,'#e8d8b0',.95,false);x.fillStyle='#7a6a58';x.beginPath();x.ellipse(px-10,b-7,6,5,0,0,7);x.fill();x.beginPath();x.arc(px-5,b-12,3.4,0,7);x.fill();x.fillStyle='#e8a0a0';x.beginPath();x.arc(px-3.6,b-12,1.8,0,7);x.fill();x.strokeStyle='#7a6a58';x.lineWidth=1.4;x.beginPath();x.moveTo(px-15,b-6);x.quadraticCurveTo(px-24,b-8,px-22,b-18);x.stroke();
+   if(Math.floor(t/40)%2){x.fillStyle='#fffaf0';x.font=`800 8px ${FONT}`;x.textAlign='center';x.fillText('HOO-HOO!',px+14,b-30)}},
+ camels:(px,b,j)=>{for(let k=0;k<3;k++){const cx=px-30+k*30,bob=Math.sin(t/8+k)*1.2;x.fillStyle='#c8a070';x.beginPath();x.ellipse(cx,b-22+bob,11,6,0,0,7);x.fill();x.beginPath();x.ellipse(cx-1,b-28+bob,6,4,0,PI,0);x.fill();
+   x.strokeStyle='#c8a070';x.lineWidth=2.4;x.beginPath();x.moveTo(cx+9,b-24+bob);x.quadraticCurveTo(cx+15,b-30+bob,cx+15,b-36+bob);x.stroke();x.beginPath();x.ellipse(cx+17,b-37+bob,3.4,2,0,0,7);x.fill();
+   x.lineWidth=1.6;for(const lx of[-7,-3,4,8]){x.beginPath();x.moveTo(cx+lx,b-18+bob);x.lineTo(cx+lx+Math.sin(t/8+k+lx)*1.5,b-2);x.stroke()}
+   x.fillStyle=['#e8343a','#ffd23a','#2fa86a'][k];x.fillRect(cx-9,b-24+bob,18,5);x.fillStyle='#fff';for(let q=0;q<5;q++)x.fillRect(cx-8+q*4,b-20+bob,1,2);
+   x.fillStyle='#e8d8b0';x.fillRect(cx-3,b-38+bob,6,9);x.fillStyle='#8a5a3c';x.beginPath();x.arc(cx,b-41+bob,2.4,0,7);x.fill();x.fillStyle='#e8343a';x.beginPath();x.ellipse(cx,b-43.5+bob,3.4,2,0,0,7);x.fill();x.fillStyle='#ffd23a';x.fillRect(cx+2,b-46+bob,1,4)}},
+ laugh:(px,b)=>{for(let k=0;k<4;k++){const hx2=px-18+k*12,j2=Math.abs(Math.sin(t/7+k))*2;person(hx2,b-j2,['#f4f4f0','#c94f4f','#3a8fd6','#e8c84a'][k],.9,false);x.strokeStyle='#8a5a3c';x.lineWidth=1.2;x.beginPath();x.moveTo(hx2-2,b-15-j2);x.lineTo(hx2-5,b-24-j2);x.moveTo(hx2+2,b-15-j2);x.lineTo(hx2+5,b-24-j2);x.stroke()}
+   x.fillStyle='#fffaf0';x.font=`800 9px ${FONT}`;x.textAlign='center';x.fillText(['HA HA HA!','HO HO HO!','HAAA!'][Math.floor(t/50)%3],px,b-36)},
+ dog:(px,b)=>{person(px,b-2,'#3a8fd6',.95,true);x.strokeStyle='#c8242e';x.lineWidth=.6;x.beginPath();x.moveTo(px+3,b-14);x.lineTo(px+14,b-8);x.stroke();x.fillStyle='#c89a5a';x.beginPath();x.ellipse(px+16,b-6,6,3,0,0,7);x.fill();x.beginPath();x.arc(px+22,b-9,2.6,0,7);x.fill();x.fillRect(px+12,b-4,1.4,4);x.fillRect(px+19,b-4,1.4,4)},
+ selfie:(px,b)=>{person(px,b-2,'#ff7ab0',.95,false);person(px+9,b-2,'#2fa86a',.9,false);x.strokeStyle='#2a2a2a';x.lineWidth=1;x.beginPath();x.moveTo(px+2,b-16);x.lineTo(px-10,b-34);x.stroke();x.fillStyle='#2a2a2a';x.fillRect(px-13,b-38,6,4)}};
 const SCENES={chowk:[drawChowk,groundChowk],gate:[drawGate,groundGate],lodhi:[drawLodhi,groundLodhi],qutub:[drawQutub,groundQutub]};
 
 // ---------------- obstacles ----------------
@@ -415,36 +477,44 @@ function drawItem(k,px,py,s){x.save();x.translate(px,py);x.scale(s,s);
     x.strokeStyle='#ffffffaa';x.lineWidth=1.2;for(const o of[-3,3]){x.beginPath();x.moveTo(o,-9);x.quadraticCurveTo(o+3*Math.sin(t/8),-13,o,-17);x.stroke()}}
   else if(k==='churan'){x.fillStyle='#ffe4a0';x.beginPath();x.roundRect(-9,-10,18,20,3);x.fill();x.fillStyle='#e8343a';x.fillRect(-9,-4,18,8);x.fillStyle='#fff';x.font=`800 6px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('चूरन',0,0);
     x.fillStyle='#6a3a1a';for(let i=0;i<3;i++){x.beginPath();x.arc(-5+i*5,-7,1.6,0,7);x.fill()}}
+  else if(k==='sona'){x.rotate(-.5+Math.sin(t/14)*.15);x.fillStyle='#ffd23a';x.beginPath();x.moveTo(0,-13);x.quadraticCurveTo(8,-4,2,12);x.quadraticCurveTo(-6,0,0,-13);x.fill();x.strokeStyle='#b8860b';x.lineWidth=1;x.beginPath();x.moveTo(0,-11);x.quadraticCurveTo(1,2,1.4,14);x.stroke();x.fillStyle='#fff8';x.beginPath();x.arc(2+Math.sin(t/9)*3,-4,1.2,0,7);x.fill()}
   else if(k==='bhang'){x.fillStyle='#ffffffcc';x.beginPath();x.moveTo(-7,-11);x.lineTo(7,-11);x.lineTo(5,11);x.lineTo(-5,11);x.fill();x.fillStyle='#b9d98a';x.beginPath();x.moveTo(-6.4,-6);x.lineTo(6.4,-6);x.lineTo(5,10);x.lineTo(-5,10);x.fill();
     x.fillStyle='#f4f8e8';x.beginPath();x.ellipse(0,-7,6.6,2.4,0,0,7);x.fill();x.fillStyle='#3a8a3a';x.beginPath();x.ellipse(3,-11,3,1.4,-.6,0,7);x.fill();x.ellipse(5,-12,2.4,1,.4,0,7);x.fill()}
   x.restore()}
 function addItem(px,g,gp){const pv=trees[trees.length-1];if(!pv||spawned<4)return;const r=Math.random();let k=null;
+  if(!goldDone&&!gold&&score>=8&&Math.random()<.06){goldDone=true;items.push({k:'sona',x:px-SPACING/2+TW/2,y:clamp((pv.g+pv.gp/2+g+gp/2)/2,90,GROUND-60),got:0});return}
   if(score>=3&&r<.1&&!pw.chai&&!pw.churan&&!pw.bhang&&!items.some(i=>POWERS.includes(i.k)))k=POWERS[Math.random()*3|0];else if(r<.48)k=FOODS[Math.random()*3|0];
   if(k){const tough=mode==='hard'||mode==='smog',pwr=POWERS.includes(k),side=Math.random()<.5?-1:1,iy=(pv.g+pv.gp/2+g+gp/2)/2+(tough?side*(pwr?58+Math.random()*22:12+Math.random()*22):Math.random()*36-18);items.push({k,x:px-SPACING/2+TW/2,y:clamp(iy,80,GROUND-45),got:0})}}
 function grab(it){if(FOODS.includes(it.k)){const n=pw.bhang?2:1;score+=n;pop=1;pops.push({x:it.x,y:it.y-10,s:'+'+n,l:1});tone(988,1318,.08,.05,'triangle');tone(1318,1760,.1,.04,'triangle',.06);
     if(quiet()&&Math.random()<.5)say(it.k==='jalebi'?['Garam garam jalebi! 🤤','Apne naam wali jalebi 😍','Chashni wali jalebi! 🍯']:it.k==='samosa'?['Samosa with hari chutney 🤤','Ek samosa aur, bhaiya! 🥟','Aloo samosa, ekdum crispy 😋']:['Golgappe! Teekha pani daalna 🌶️','Ek aur golgappa, bhaiya! 😋','Sookha puri bhi dena 😋'],0);return}
   jingle();
+  if(it.k==='sona'){goldRun=true;flash=.6;say(['Sone ki chidiya! ✨ India ko yahi kehte the','Main hoon sone ki chidiya! 👑✨'],170);egg('gold');return}
   if(it.k==='chai'){pw.chai=420;say(['Kadak chai! Ab koi nahi rok sakta ☕💪','Kulhad wali chai, full power ☕⚡','Chai pe charcha baad mein, pehle udaan! ☕🔥'],140)}
   else if(it.k==='churan'){pw.churan=420;say(['Churan kha liya… main toh chhota ho gaya! 🤏','Khatta-meetha churan, chhoti si chidiya 🤏😂'],130)}
   else{pw.bhang=420;say(['Bhang wali lassi! Double points… aur sab ghoom raha hai 🥛😵‍💫','Holi hai! Double points 🎨🥛','Thandai mein kuch mila tha kya? 😵‍💫'],150)}}
 
 // ---------------- the sparrow ----------------
-function drawSparrow(px,py,ang,s,dead){const fl=st==='ready'?Math.sin(t/4):bird.v<0||st==='ready'?Math.sin(t/2.2):Math.sin(t/7)*.4;x.save();x.translate(px,py);x.rotate(ang);x.scale(s,s);
+const SPN={tail:'#4a3324',belly:'#d6d0c6',back:'#a06a3a',streak:'#2a1c14',cheek:'#e8e2d8',cap:'#8a8a8e',nape:'#8b4a22',bib:'#1c1612',beak:'#2b2622',wing:'#7a5232',bar:'#f4efe6',tip:'#3a2618'};
+// Sone ki chidiya: India was called the golden bird
+const SPG={tail:'#b8860b',belly:'#ffe9a0',back:'#e8b830',streak:'#a87808',cheek:'#fff6d0',cap:'#f0c840',nape:'#d89a10',bib:'#9a6a00',beak:'#7a5200',wing:'#d4a020',bar:'#fffbe8',tip:'#a87808'};
+let gold=store.get('gold')==='1',goldRun=false,goldDone=false;
+function drawSparrow(px,py,ang,s,dead){const fl=st==='ready'?Math.sin(t/4):bird.v<0||st==='ready'?Math.sin(t/2.2):Math.sin(t/7)*.4;const C=gold||goldRun?SPG:SPN;x.save();x.translate(px,py);x.rotate(ang);x.scale(s,s);
+  if(C===SPG&&!dead){const g=x.createRadialGradient(0,0,3,0,0,24);g.addColorStop(0,'rgba(255,215,90,.45)');g.addColorStop(1,'rgba(255,215,90,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,24,0,7);x.fill()}
   if(pw.chai>0&&st==='play'){const g=x.createRadialGradient(0,0,4,0,0,26);g.addColorStop(0,'rgba(255,190,90,.55)');g.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,26,0,7);x.fill()}
-  x.fillStyle='#4a3324';x.beginPath();x.moveTo(-9,-2);x.lineTo(-21,-6);x.lineTo(-21,0);x.lineTo(-9,4);x.fill();
-  x.fillStyle='#d6d0c6';x.beginPath();x.ellipse(0,2,12.5,10,0,0,7);x.fill();
-  x.fillStyle='#a06a3a';x.beginPath();x.ellipse(-2,0,11.6,8.6,-.15,PI*1.02,PI*2.08);x.fill();
-  x.fillStyle='#2a1c14';for(const[a,b]of[[-7,-5],[-3,-6],[1,-5],[-5,-2]]){x.beginPath();x.ellipse(a,b,2.2,.8,-.3,0,7);x.fill()}
-  x.fillStyle='#e8e2d8';x.beginPath();x.arc(8,-5,7.6,0,7);x.fill();
-  x.fillStyle='#8a8a8e';x.beginPath();x.arc(8,-6,7.6,PI*1.02,PI*1.98);x.fill();
-  x.fillStyle='#8b4a22';x.beginPath();x.moveTo(12,-8.6);x.quadraticCurveTo(5,-10.5,1.2,-7);x.quadraticCurveTo(-.4,-4,1.4,-1);x.quadraticCurveTo(3.4,-4.6,8,-5.4);x.quadraticCurveTo(10,-5.6,12,-7.2);x.fill();
-  x.fillStyle='#1c1612';x.beginPath();x.moveTo(11,-2);x.quadraticCurveTo(14,2,9,7);x.quadraticCurveTo(6,6,7,0);x.fill();
+  x.fillStyle=C.tail;x.beginPath();x.moveTo(-9,-2);x.lineTo(-21,-6);x.lineTo(-21,0);x.lineTo(-9,4);x.fill();
+  x.fillStyle=C.belly;x.beginPath();x.ellipse(0,2,12.5,10,0,0,7);x.fill();
+  x.fillStyle=C.back;x.beginPath();x.ellipse(-2,0,11.6,8.6,-.15,PI*1.02,PI*2.08);x.fill();
+  x.fillStyle=C.streak;for(const[a,b]of[[-7,-5],[-3,-6],[1,-5],[-5,-2]]){x.beginPath();x.ellipse(a,b,2.2,.8,-.3,0,7);x.fill()}
+  x.fillStyle=C.cheek;x.beginPath();x.arc(8,-5,7.6,0,7);x.fill();
+  x.fillStyle=C.cap;x.beginPath();x.arc(8,-6,7.6,PI*1.02,PI*1.98);x.fill();
+  x.fillStyle=C.nape;x.beginPath();x.moveTo(12,-8.6);x.quadraticCurveTo(5,-10.5,1.2,-7);x.quadraticCurveTo(-.4,-4,1.4,-1);x.quadraticCurveTo(3.4,-4.6,8,-5.4);x.quadraticCurveTo(10,-5.6,12,-7.2);x.fill();
+  x.fillStyle=C.bib;x.beginPath();x.moveTo(11,-2);x.quadraticCurveTo(14,2,9,7);x.quadraticCurveTo(6,6,7,0);x.fill();
   x.beginPath();x.arc(10.5,-6.5,1.5,0,7);x.fill();
-  if(dead){x.strokeStyle='#1c1612';x.lineWidth=1;x.beginPath();x.moveTo(9,-8);x.lineTo(12,-5);x.moveTo(12,-8);x.lineTo(9,-5);x.stroke();x.fillStyle='#e8e2d8';x.beginPath();x.arc(10.5,-6.5,1.6,0,7);x.fill();x.stroke()}
+  if(dead){x.strokeStyle=C.bib;x.lineWidth=1;x.beginPath();x.moveTo(9,-8);x.lineTo(12,-5);x.moveTo(12,-8);x.lineTo(9,-5);x.stroke();x.fillStyle=C.cheek;x.beginPath();x.arc(10.5,-6.5,1.6,0,7);x.fill();x.stroke()}
   else{x.fillStyle='#fff';x.beginPath();x.arc(11,-7,.5,0,7);x.fill()}
-  x.fillStyle='#2b2622';x.beginPath();x.moveTo(14.5,-6.5);x.lineTo(20,-4.4);x.lineTo(14.5,-2.6);x.fill();
-  x.save();x.translate(-3,-2);x.rotate(-fl*.9);x.fillStyle='#7a5232';x.beginPath();x.moveTo(5,0);x.quadraticCurveTo(-2,-12,-14,-6);x.quadraticCurveTo(-6,2,5,0);x.fill();
-  x.fillStyle='#f4efe6';x.beginPath();x.moveTo(1,-3);x.quadraticCurveTo(-4,-7,-8,-6);x.lineTo(-7,-4.6);x.quadraticCurveTo(-3,-5.4,1,-1.6);x.fill();x.fillStyle='#3a2618';x.beginPath();x.moveTo(-7,-5);x.quadraticCurveTo(-11,-6,-14,-6);x.lineTo(-12,-3.6);x.fill();x.restore();
+  x.fillStyle=C.beak;x.beginPath();x.moveTo(14.5,-6.5);x.lineTo(20,-4.4);x.lineTo(14.5,-2.6);x.fill();
+  x.save();x.translate(-3,-2);x.rotate(-fl*.9);x.fillStyle=C.wing;x.beginPath();x.moveTo(5,0);x.quadraticCurveTo(-2,-12,-14,-6);x.quadraticCurveTo(-6,2,5,0);x.fill();
+  x.fillStyle=C.bar;x.beginPath();x.moveTo(1,-3);x.quadraticCurveTo(-4,-7,-8,-6);x.lineTo(-7,-4.6);x.quadraticCurveTo(-3,-5.4,1,-1.6);x.fill();x.fillStyle=C.tip;x.beginPath();x.moveTo(-7,-5);x.quadraticCurveTo(-11,-6,-14,-6);x.lineTo(-12,-3.6);x.fill();x.restore();
   x.strokeStyle='#c99a86';x.lineWidth=1.2;x.beginPath();x.moveTo(-1,11);x.lineTo(-2,14);x.moveTo(3,11);x.lineTo(3,14);x.stroke();
   drawOutfit();x.restore()}
 const OUTFITS=[{id:'none',label:'none',need:0},{id:'mask',label:'N95 mask',need:10},{id:'shades',label:'Aviators',need:15},{id:'pagdi',label:'Kesari pagdi',need:20},{id:'muffler',label:'Winter muffler',need:25},{id:'munda',label:'Delhi munda',need:30},{id:'gulal',label:'Holi gulal',need:40}];
@@ -478,17 +548,25 @@ document.addEventListener('visibilitychange',()=>{try{if(!ac)return;if(document.
 
 // ---------------- game ----------------
 let callouts={};
-const CALL={fort:['Lal Qila! 15 August ko yahin tiranga lehrata hai 🇮🇳','Red Fort! Shah Jahan ka ghar 🏰'],masjid:['Jama Masjid! Karim’s ke kebab kidhar hain? 🍢','Jama Masjid ke gumbad, ekdum zebra 🦓🕌'],sisganj:['Gurudwara Sis Ganj Sahib 🙏 Langar time?','Waheguru ji ka khalsa 🙏'],
+const EGGS={hospital:'Bird hospital',ghanta:'Ghantewala',mirchi:'Khari Baoli sneeze',daulat:'Daulat ki chaat',cheelfeed:'Kite feeder',kite:'Patang',moong:'Moongphali cart',langur:'Langur-wala',george:'King George’s canopy',camels:'BSF camels',flypast:'Flypast',ducks:'Lodhi ducks',owl:'Spotted owlet',mural:'Lodhi Art District',laugh:'Laughter club',hug:'Iron Pillar hug',stairs:'Closed stairs',jamali:'Jamali Kamali',smogtower:'Smog tower',smoggun:'Anti-smog gun',gold:'Sone ki chidiya'};
+let found=new Set(),toast=null;try{found=new Set(JSON.parse(store.get('eggs')||'[]').filter(k=>EGGS[k]))}catch(e){}
+const EG=document.getElementById('egg');function paintEggs(){EG.textContent='🔍 Delhi secrets found: '+found.size+' / '+Object.keys(EGGS).length+(found.size===Object.keys(EGGS).length?' · Asli Dilliwala! 👑':'')}
+function egg(k){if(!EGGS[k]||found.has(k))return;found.add(k);store.set('eggs',JSON.stringify([...found]));paintEggs();toast={s:'🔍 Delhi secret: '+EGGS[k]+'  ('+found.size+'/'+Object.keys(EGGS).length+')',l:200};[1568,2093,2637].forEach((f,i)=>tone(f,f,.08,.035,'triangle',.3+i*.08))}
+const CALL={hospital:['Charity Birds Hospital! Chot lagi toh yahin aana 🏥🐦','Jain bird hospital, 1929 se free ilaaj 🏥'],ghanta:['Ghantewala! 1790 wali dukaan 🔔','Ghantewala ka sohan halwa… band hua, phir wapas aaya 🔔😍'],daulat:['Daulat ki chaat! Sirf sardi ki subah 🥛✨','Hawa jaisi daulat ki chaat, dhoop mein pighal jaati hai ☁️'],cheelfeed:['Uncle cheel ko gosht khila rahe hain 🦅 Mujhe bhi kuch do 😤'],kite:['Patang! 15 August ko poora aasmaan bhar jaata hai 🪁','Kaai po che! 🪁 …manjha se door rehna'],moong:['Garam moongphali! Upar matke mein koyla 🥜🔥','Sardi = moongphali + gajak 🥜'],
+  langur:['Langur ki awaaz nikaalne wale bhaiya! NDMC ki secret army 🐒','Hoo-hoo! Bandar bhaag gaya 😂🐒'],george:['Pehle is chhatri mein King George V khade the. 1968 mein Coronation Park bhej diya 👑➡️'],camels:['BSF ke oont! Republic Day parade 🐪🇮🇳','Oont bhi parade karte hain, aur main? 🐪😎'],flypast:['Flypast! Tiranga dhuaan 🇮🇳✈️','Jaguar bhaiya, thoda side 😳✈️'],
+  ducks:['Lodhi ke batakh! Quack quack 🦆','Batakh bhaiya, pond ki fees kitni hai? 🦆'],owl:['Ullu bhai, raat ki shift? 🦉','Spotted owlet! Kisko ullu bana rahe ho 🦉'],mural:['Lodhi Art District ke murals! Insta story pakki 📸🎨'],laugh:['Laughter club! HA HA HA 😂','Hasne ka bhi club hota hai, sirf Dilli mein 😂'],
+  hug:['Iron Pillar ko peeche haath karke pakdo, wish poori… par ab fence hai 😩'],stairs:['379 seedhiyaan, 1981 se band 🔒 Main toh ud ke jaaunga 😎'],jamali:['Jamali Kamali ka bhoot?! 👻 Main nahi darta… thoda darta hoon','Mehrauli ki raat, bhoot ki baat 👻'],smogtower:['Smog tower! Chal raha hai kya? 🤔','22 crore ka pankha, aur hawa phir bhi kharab 😷'],smoggun:['Anti-smog gun! Paani se smog jayega? 😂💦','Mist mein naha liya, ab AQI kam? 💦'],rickshaw:['Cycle rickshaw! Bhaiya, Fatehpuri kitne mein? 🛺'],cow:['Gaay mata ne road block kar diya 🐄🙏'],
+  fort:['Lal Qila! 15 August ko yahin tiranga lehrata hai 🇮🇳','Red Fort! Shah Jahan ka ghar 🏰'],masjid:['Jama Masjid! Karim’s ke kebab kidhar hain? 🍢','Jama Masjid ke gumbad, ekdum zebra 🦓🕌'],sisganj:['Gurudwara Sis Ganj Sahib 🙏 Langar time?','Waheguru ji ka khalsa 🙏'],
   jalebi:['Old Famous Jalebi Wala! Apne naam ki dukaan 😍','1884 se jalebi… mere khaandaan se bhi purani 🍯'],parantha:['Paranthe Wali Gali! Ek rabri parantha please 🤤','Aloo, gobhi, rabri… sab parathe! 🤤'],
   rb:['Rashtrapati Bhavan! President ji, namaste 🙏','340 kamre aur ek bhi nest box nahi? 😤'],gate:['India Gate! 🇮🇳','India Gate, Dilli ka dil ❤️'],canopy:['Netaji ki chhatri! Jai Hind 🫡'],balloon:['Gubbare! Ek laal wala please 🎈'],
   bara:['Bara Gumbad! Photoshoot time 📸','500 saal purana gumbad aur abhi bhi swag 😎'],sheesh:['Sheesh Gumbad! Neeli tiles dekho 💙'],shah:['Mohammed Shah ka maqbara, octagon wala ⬡'],athpula:['Athpula! Akbar ke zamaane ka pul 🌉'],yoga:['Yoga uncle, Anulom Vilom! 🧘'],tota:['Tote bhaiya, race lagaoge? 🦜'],
   minar:['Qutub Minar! 72.5 metre! 🗼','Itni oonchi minar aur lift nahi? 😩'],alai:['Alai Darwaza! India ka pehla asli gumbad 🏛️'],alaiminar:['Alai Minar… Khalji ka adhoora sapna 😅'],iron:['Iron Pillar! 1600 saal, ek bhi zang nahi 😮'],folly:['Smith’s Folly! Qutub ki purani topi 🎩😂'],squirrel:['Gilahri! Ram ji ki teen dhaariyan 🐿️']};
-function seen(k,px){if(st!=='play'||callouts[k]||!(px>70&&px<W-60)||!quiet()||!CALL[k])return;callouts[k]=1;say(CALL[k],140)}
+function seen(k,px){if(st!=='play'||callouts[k]||!(px>70&&px<W-60)||!CALL[k])return;const sec=EGGS[k]&&!found.has(k);if(!sec&&!quiet())return;callouts[k]=1;say(CALL[k],140);egg(k)}
 function level(){const M=MODES[mode];return clamp((score-M.calm)/M.ramp,0,1)}
 function speed(){const M=MODES[mode];return M.speed+M.dSpeed*level()}
 function addTree(px){const M=MODES[mode],warm=Math.max(0,3-spawned)*10,gp=Math.round(M.gap-M.dGap*level())+warm;const lo=90,hi=GROUND-gp-80;let g=lo+Math.random()*(hi-lo);
   if(spawned===0)g=clamp(H*.42-gp/2+(Math.random()*30-15),lo,hi);addItem(px,g,gp);spawned++;trees.push({x:px,gp,g,done:false,seed:Math.random()})}
-function reset(){st='ready';score=0;t=0;bird={y:H*.42,v:0,a:0};trees=[];items=[];pops=[];parts=[];spawned=0;pw={chai:0,churan:0,bhang:0};bs=1;callouts={};talk=null;talkEnd=-999;fw=[];
+function reset(){runCamel=(MONTH===1&&DATE>=15)||Math.random()<.3;runLangur=Math.random()<.4;fly=null;flyDone=!((MONTH===1&&DATE>=20&&DATE<=29)||(MONTH===8&&DATE>=10&&DATE<=16)||Math.random()<.35);goldRun=false;goldDone=false;if(/all/.test(location.hash)){runCamel=runLangur=true;flyDone=false}st='ready';score=0;t=0;bird={y:H*.42,v:0,a:0};trees=[];items=[];pops=[];parts=[];spawned=0;pw={chai:0,churan:0,bhang:0};bs=1;callouts={};talk=null;talkEnd=-999;fw=[];
   for(let i=0;i<4;i++)addTree(W+120+i*SPACING)}
 function flap(){if(st==='ready'){st='play';ov.classList.add('off');say([place==='chowk'?'Chalo, Purani Dilli! 🛺':place==='gate'?'Chalo, India Gate! 🇮🇳':place==='lodhi'?'Good morning, Lodhi Garden! 🌳':'Chalo, Qutub Minar! 🗼'],120)}
   if(st==='play'){bird.v=FLAP;whoosh();if(Math.random()<.15)chirp()}
@@ -499,6 +577,9 @@ function die(){st='over';t=0;shake=14;flash=1;squawk();say(mode==='smog'&&Math.r
 function show(a,b,c){T.replaceChildren(...a.split(/(Jalebi)/).map(s=>{if(s!=='Jalebi')return s;const e=document.createElement('span');e.textContent=s;return e}));
   const q=st==='over'&&talk&&talk.l>999;Q.hidden=!q;if(q)Q.replaceChildren(sparrowIcon(),talk.s);M.textContent=b;S.textContent=c;HI.textContent=st==='over'?'✦ tap to fly again ✦':'✦ tap to start ✦'}
 const BOT=/^#bot/.test(location.hash);
+let runCamel=false,runLangur=false,fly=null,flyDone=true;
+const MILES=[[26,'26! Republic Day parade wali feeling 🇮🇳🫡'],[50,'Half century! Virat style 🏏'],[100,'Century! Sachin bhi proud hoga 🏏🙌'],[150,'150… Ghalib bhi sher likh dete mujh pe 📜']];
+function sneeze(){noise(.08,.06,2400,1);noise(.35,.12,900,.7,.18);tone(700,300,.3,.04,'sawtooth',.18)}
 function step(){t++;
   if(st==='play'){const v=speed();sX+=v}else sX+=.6;
   if(st==='ready')bird.y=H*.42+Math.sin(t/14)*8;
@@ -507,8 +588,8 @@ function step(){t++;
     bird.v+=GRAV;bird.y+=bird.v;bird.a=clamp(bird.v/9,-.5,1.1);
     if(t%5===0)parts.push({x:BX-14,y:bird.y+4,vx:-speed()*.6,vy:(Math.random()-.5)*.6,l:1,c:t%10?'#f4d9a0':'#ff9a3a',r:Math.random()*1.4+.8});
     const sp=speed();for(const tr of trees){tr.x-=sp;
-      if(!tr.done&&tr.x+TW<BX){tr.done=true;const n=pw.bhang?2:1;score+=n;pop=1;chirp();
-        if(score%5<n){const L=mode==='smog'?bragS.concat(bragAll):bragAll.concat(bragP[place]);brag(L)}}
+      if(!tr.done&&tr.x+TW<BX){tr.done=true;const n=pw.bhang?2:1,prev=score;score+=n;pop=1;chirp();const ms=MILES.find(([m])=>prev<m&&score>=m);
+        if(ms)say([ms[1]],170);else if(score%5<n){const L=mode==='smog'?bragS.concat(bragAll):bragAll.concat(bragP[place]);brag(L)}}
       if(BX+12*bs>tr.x&&BX-12*bs<tr.x+TW&&(bird.y-10*bs<tr.g||bird.y+10*bs>tr.g+tr.gp)){if(pw.chai>0)pw.chai=Math.max(pw.chai,2);else{die();break}}}
     if(st==='play'){if(trees[0].x<-TW-60){trees.shift();addTree(trees[trees.length-1].x+SPACING)}
       for(const it of items){it.x-=sp;if(it.got){it.got++;continue}const iy=it.y+Math.sin(t/18+it.x*.05)*3;if(Math.abs(it.x-BX)<17+6*bs&&Math.abs(iy-bird.y)<17+6*bs){it.got=1;grab(it)}}
@@ -516,6 +597,9 @@ function step(){t++;
       for(const k in pw)if(pw[k]>0){pw[k]--;if(pw[k]===90)say(k==='chai'?['Chai ka nasha utar raha hai… 😪☕']:k==='churan'?['Wapas bada ho raha hoon! 🐦']:['Bhang utar rahi hai… 🥴'],90)}
       bs+=((pw.churan>0?.6:1)-bs)*.12;
       if(bird.y+10*bs>GROUND||bird.y<-30){if(pw.chai>0){if(bird.y>GROUND/2){bird.y=GROUND-10*bs;bird.v=FLAP*.9}else{bird.y=-30;bird.v=1}}else die()}}}
+  if(st==='play'&&place==='chowk'&&said.mirchiX!=null&&Math.abs(said.mirchiX+33-BX)<46&&!callouts.mirchi){callouts.mirchi=1;sneeze();shake=4;say(['Aaaachhoo! Khari Baoli ki mirchi 🌶️🤧','Haaa-chhoo! Itna masala?! 🌶️🤧'],150);egg('mirchi');for(let k=0;k<16;k++)parts.push({x:BX+4,y:bird.y-4,vx:Math.random()*3-1,vy:Math.random()*2-1.5,l:1,c:'#c8261a',r:1.4})}
+  if(place==='gate'&&st==='play'&&!flyDone&&score>=6&&!fly){flyDone=true;fly={x:W+60};noise(2.2,.05,160,.6)}
+  if(fly){fly.x-=3.4;if(fly.x<-W)fly=null}
   if(st==='over'&&bird.y<GROUND-12){bird.v+=GRAV;bird.y=Math.min(GROUND-12,bird.y+bird.v);bird.a=1.2}
   for(const p of pops){p.y-=.7;p.l-=.02}pops=pops.filter(p=>p.l>0);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.l-=.022}parts=parts.filter(p=>p.l>0);
@@ -556,6 +640,7 @@ function draw(){lights=[];x=mainX;x.save();if(shake>.5)x.translate((Math.random(
   if(st!=='ready'){x.font=`800 ${44+pop*10}px ${FONT}`;x.textAlign='center';x.textBaseline='alphabetic';x.lineWidth=6;x.strokeStyle='#3d120e';x.strokeText(score,W/2,70);x.fillStyle='#fff4e0';x.fillText(score,W/2,70)}
   if(st==='play'){let hy=92;for(const[k,c,l]of[['chai','#ffa62b','Chai'],['churan','#ff5d8f','Churan'],['bhang','#9fe0b0','Bhang ×2']])if(pw[k]>0){x.fillStyle='#00000055';x.beginPath();x.roundRect(W/2-48,hy,96,14,7);x.fill();x.fillStyle=c;x.beginPath();x.roundRect(W/2-48,hy,96*pw[k]/420,14,7);x.fill();x.fillStyle='#fff';x.font=`700 10px ${FONT}`;x.textBaseline='middle';x.fillText(l,W/2,hy+7.5);hy+=18}}
   if(mode==='smog'&&st!=='ready'){const q=aqi(),c=q>450?'#7e0023':q>400?'#a0002a':'#c0392b';x.fillStyle=c;x.beginPath();x.roundRect(W-104,12,92,26,13);x.fill();x.fillStyle='#fff';x.font=`800 12px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText('AQI '+q+(q>400?' · Severe':' · V. Poor'),W-58,25.5)}
+  if(toast&&toast.l>0){toast.l--;const a=Math.min(1,toast.l/20);x.globalAlpha=a;x.font=`800 11px ${FONT}`;const tw=x.measureText(toast.s).width+20;x.fillStyle='#ffa62b';x.beginPath();x.roundRect(W/2-tw/2,H-44,tw,24,12);x.fill();x.fillStyle='#3a1800';x.textAlign='center';x.textBaseline='middle';x.fillText(toast.s,W/2,H-31.5);x.globalAlpha=1}
   if(flash>.02){x.fillStyle=`rgba(255,255,255,${flash})`;x.fillRect(0,0,W,H)}
   x.restore()}
 function bubble(s,a){x.font=`700 12px ${FONT}`;const words=s.split(' '),lines=[];let cur='';for(const w of words){const tt=cur?cur+' '+w:w;if(x.measureText(tt).width>190&&cur){lines.push(cur);cur=w}else cur=tt}lines.push(cur);
@@ -580,7 +665,10 @@ LV.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 function topBest(){return Math.max(0,...Object.keys(MODES).map(m=>+store.get('best_'+m)||0))}
 function paintOf(){const tb=topBest();if((OUTFITS.find(o=>o.id===outfit)||{need:99}).need>tb)outfit='none';OFB.textContent='Outfit: '+OUTFITS.find(o=>o.id===outfit).label+' ›';const nx=OUTFITS.find(o=>o.need>tb);OFN.textContent=nx?'Next one at '+nx.need+' pts':'All unlocked!'}
 OFB.addEventListener('click',()=>{const tb=topBest(),av=OUTFITS.filter(o=>o.need<=tb);const i=av.findIndex(o=>o.id===outfit);outfit=av[(i+1)%av.length].id;store.set('outfit',outfit);paintOf()});
-paintSel();paintOf();reset();show('Udd, Jalebi!',msg(),fact());requestAnimationFrame(loop);
+let subN=0,subT=0;document.getElementById('sub').addEventListener('click',e=>{e.stopPropagation();const now=Date.now();subN=now-subT<1500?subN+1:1;subT=now;if(subN>=7){subN=0;toggleGold()}});
+function toggleGold(){gold=!gold;store.set('gold',gold?'1':'0');unlock();jingle();if(gold)egg('gold');if(st!=='play')show(gold?'Sone ki chidiya!':'Udd, Jalebi!',gold?'Secret unlocked: Jalebi is golden. India was once called sone ki chidiya, the golden bird. Tap the subtitle 7 times again to switch back.':msg(),fact())}
+const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let konI=0;addEventListener('keydown',e=>{konI=e.code===KON[konI]?konI+1:e.code===KON[0]?1:0;if(konI===KON.length){konI=0;toggleGold()}});
+paintEggs();paintSel();paintOf();reset();show('Udd, Jalebi!',msg(),fact());requestAnimationFrame(loop);
 }
 </script>
 </body>
