@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Udd, Falooda!</title>
 <meta name="claude:search" content="Udd, Falooda! is a one-button arcade game set in Mumbai: tap to flap Falooda, a lesser flamingo from the Sewri mudflats, past tetrapods on Marine Drive, basalt pillars at the Gateway of India, dabba towers and station boards at CSMT, and gulmohar pillars in Bandra. Grab vada pav, bhel and Bombay sandwiches, sip cutting chai to go invincible, ride a fast local for double points, survive Monsoon mode, and hunt for 21 hidden Mumbai secrets.">
 <meta name="description" content="Fly Falooda, a pink flamingo from Sewri, across Mumbai. One tap to flap.">
@@ -59,7 +59,24 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #of{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap}
 #ofb{pointer-events:auto;font:700 .88em "Baloo 2",sans-serif;color:#2c1200;background:var(--leaf);border:0;border-radius:999px;padding:0 1em;min-height:2.4em;cursor:pointer}
 #ofn{font-size:.78em;opacity:.8}
-#egg{font-size:.76em;opacity:.85;margin:0}
+#egg{display:none}
+#eggrow{display:flex;gap:.5em;align-items:center;justify-content:center;flex-wrap:wrap}
+#albb,#reto{pointer-events:auto;font:700 .78em "Baloo 2",sans-serif;border:0;border-radius:999px;cursor:pointer;line-height:1.25}
+#albb{color:#2a1a00;background:var(--leaf);padding:0 .9em;min-height:2.2em}
+#reto{justify-self:center;color:#3a2600;background:#ffe9a8;padding:.35em 1em;max-width:100%}
+#reto.done{background:#9ff0c0;color:#0c3b2c}
+#alb{position:fixed;inset:0;z-index:50;background:#0009;display:grid;place-items:center;padding:12px}
+#alb[hidden]{display:none}
+#albc{position:relative;width:min(100%,26em);max-height:calc(100dvh - 24px);overflow:auto;background:var(--deep);border:2px solid var(--sun);border-radius:1.2em;padding:1em 1em 1.2em;font-size:14px;text-align:left;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+#albc h3{margin:0 2em .2em 0;color:var(--sun);font-size:1.3em}
+#albc h4{margin:.9em 0 .35em;font-size:1em;color:#ffe08a}
+#albs{margin:0;opacity:.85;font-size:.9em}
+#albx{position:absolute;top:.5em;right:.5em;font:700 1em "Baloo 2",sans-serif;width:2.2em;height:2.2em;border-radius:50%;border:0;background:#ffffff1a;color:var(--ink);cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.35em}
+.chip{display:flex;gap:.45em;align-items:center;background:#ffffff14;border-radius:.7em;padding:.35em .55em;font-size:.88em;line-height:1.2}
+.chip b{font-size:1.35em;line-height:1}.chip small{display:block;opacity:.7;font-size:.85em}.chip.no{opacity:.5}
+#reto:focus-visible,#albb:focus-visible,#albx:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
 h1 small{cursor:pointer}
 .sh{pointer-events:auto;font:800 .8em "Baloo 2",sans-serif;color:#2a1a00;background:var(--sun);border:0;border-radius:999px;padding:0 .9em;min-height:2.3em;cursor:pointer}.sh[hidden]{display:none}
 input{-webkit-user-select:text;user-select:text}
@@ -90,6 +107,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.hint,#card h2{animation:none}}
 footer{text-align:center;font-size:clamp(11px,3.1vw,14px);opacity:.78;padding:6px 10px 10px}
 </style>
+<script>
+// Phones: no pinch or double-tap zoom on the game (it made the page stick zoomed in on iPhone)
+document.addEventListener('gesturechange',e=>{if(e.scale>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{const v=window.visualViewport;if(e.touches&&e.touches.length>1&&(!v||v.scale<=1.01))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+</script>
 </head>
 <body>
 <header><h1>Udd, <span>Falooda</span>!<small id="sub" lang="hi">उड़, फ़ालूदा! · Sewri ka flamingo</small></h1><div class="hr"><button id="snd" type="button" aria-pressed="true">Sound on</button><p>Best: <b id="best">0</b></p></div></header>
@@ -99,11 +122,13 @@ footer{text-align:center;font-size:clamp(11px,3.1vw,14px);opacity:.78;padding:6p
 <div id="pl" role="group" aria-label="Place"><button type="button" data-p="marine">Marine Drive</button><button type="button" data-p="gateway">Gateway</button><button type="button" data-p="fort">CSMT &amp; Fort</button><button type="button" data-p="bandra">Bandra</button></div>
 <div id="lv" role="group" aria-label="Level"><button type="button" data-m="easy">Easy</button><button type="button" data-m="medium">Medium</button><button type="button" data-m="hard">Hard</button><button type="button" data-m="monsoon">Monsoon</button></div>
 <div id="of"><button id="ofb" type="button">Outfit: none ›</button><span id="ofn"></span><button id="shr" class="sh" type="button" hidden>📤 Share</button><button id="pho" class="sh" type="button" hidden>📸 Photo</button></div>
-<p id="egg"></p>
+<button id="reto" type="button"></button>
+<div id="eggrow"><p id="egg"></p><button id="albb" type="button">📖 Album</button></div>
 <p class="hint" id="hint">✦ tap to start ✦</p>
 <form id="nf" hidden><label for="nick">Put your name on the leaderboard</label><div><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Your name"><button type="submit">Save</button></div></form>
 <div id="lb" hidden><div id="lbh"><h3 id="lbt">Leaderboard</h3><div id="per" hidden><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button></div></div><ol id="lbl"></ol><div id="lbf"><span id="lbn"></span><button id="rename" type="button" hidden>Change name</button></div></div>
 </div></div></div></main>
+<div id="alb" hidden><div id="albc" role="dialog" aria-modal="true" aria-labelledby="albt"><button id="albx" type="button" aria-label="Close">✕</button><h3 id="albt">📖 Album</h3><p id="albs"></p><h4>Medals</h4><div class="chips" id="albm"></div><div id="albl"></div></div></div>
 <footer>Fly Falooda, a Sewri flamingo, across Mumbai. Tap, click or press space.</footer>
 <script>
 {
@@ -128,6 +153,7 @@ const NOW=new Date(),YEAR=NOW.getFullYear(),MONTH=NOW.getMonth()+1,DATE=NOW.getD
 const inWin=(m1,d1,m2,d2)=>{const v=MONTH*100+DATE;return v>=m1*100+d1&&v<=m2*100+d2};
 // Mumbai's year: flamingos Nov–May, the monsoon Jun–Sep, Ganpati, the Bandra Fair, Kala Ghoda, SRK's birthday, Diwali.
 const FLAMS=MONTH>=11||MONTH<=5,RAINS=MONTH>=6&&MONTH<=9,WINTER=false,DIWALI=(MONTH===10&&DATE>=15)||(MONTH===11&&DATE<=15);
+const NYE=(MONTH===12&&DATE===31)||(MONTH===1&&DATE===1),XMAS=(MONTH===12)||(MONTH===1&&DATE<=6);
 const GANPATI=(YEAR===2026&&inWin(9,14,9,25))||(YEAR===2027&&inWin(9,4,9,14)),FAIR=(YEAR===2026&&inWin(9,13,9,20))||(YEAR===2027&&inWin(9,12,9,19));
 const KGF=(YEAR===2027&&inWin(1,30,2,7))||(YEAR===2028&&inWin(2,5,2,13)),SRK=MONTH===11&&DATE===2,PADMINI_DAY=MONTH===10&&DATE===30,DABBA_HRS=DOW>0&&HOUR>=10&&HOUR<14;
 const hs=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
@@ -418,7 +444,10 @@ function cricket(px,b,rain){x.strokeStyle='#e8e0c8';x.lineWidth=1;for(let k=0;k<
   const C=rain?'#f4f4f0':['#3a6ad0','#ff5d8f','#ffd23a'][Math.abs(Math.round(px/7))%3];person(px+14,b,C,.85,false);x.strokeStyle='#c8a060';x.lineWidth=2;x.beginPath();x.moveTo(px+10,b-12);x.lineTo(px+4+Math.sin(t/8)*3,b-4);x.stroke();
   person(px-28,b,rain?'#f4f4f0':'#2fa86a',.85,true);const bx=px-24+((t*2)%50);x.fillStyle=rain?'#c8261a':'#f4f4f0';x.beginPath();x.arc(bx,b-6-Math.abs(Math.sin(bx/8))*6,1.4,0,7);x.fill();
   if(rain){x.fillStyle='rgba(200,220,240,.5)';x.beginPath();x.ellipse(px,b-1,34,2.4,0,0,7);x.fill();for(let k=0;k<4;k++){x.fillStyle='rgba(230,240,255,.7)';x.fillRect(px-20+k*14+Math.sin(t/5+k)*2,b-4-Math.abs(Math.sin(t/7+k))*4,1.2,1.2)}}}
-PROP.kanga=(px,b)=>cricket(px,b,true);PROP.gully=(px,b)=>cricket(px,b,false);
+PROP.kanga=(px,b)=>cricket(px,b,true);
+// Christmas in Bandra: carol singers in Santa caps with a guitar
+PROP.carols=(px,b)=>{for(let k=0;k<3;k++){const cx=px-12+k*12,j2=Math.abs(Math.sin(t/12+k))*1.4;person(cx,b-j2,['#f4f4f0','#2fa86a','#3a6ad0'][k],.9,false);x.fillStyle='#e8343a';x.beginPath();x.moveTo(cx-3,b-28-j2);x.lineTo(cx+3,b-28-j2);x.lineTo(cx+5,b-33-j2);x.fill();x.fillStyle='#fff';x.fillRect(cx-3.2,b-28.6-j2,6.4,1.4);x.beginPath();x.arc(cx+5,b-33-j2,1,0,7);x.fill()}
+  x.fillStyle='#a8642a';x.beginPath();x.ellipse(px+20,b-14,4,3,.5,0,7);x.fill();x.fillRect(px+21,b-22,1.4,8);if(Math.floor(t/40)%2){x.fillStyle='#ffd23a';x.font=`700 7px ${FONT}`;x.textAlign='center';x.fillText('♪',px+6,b-36-(t%40)/6)}seen('xmas',px)};PROP.gully=(px,b)=>cricket(px,b,false);
 const FORT_S=['Kyani & Co. · 1904','Badshah · Royal Falooda','Irani Café','Cutting Chai','Vada Pav','Book Depot','Fort Tailors','Chemist','Stationery'];
 function fortShop(i,px,b){const w=74,h=54+hs(i)*18,m=((i%11)+11)%11;x.fillStyle=['#e8dcc0','#d8c8a8','#e0d0b4'][Math.floor(hs(i+.4)*3)];x.fillRect(px,b-h,w,h);
   x.fillStyle='#00000016';x.fillRect(px+w-6,b-h,6,h);for(let k=0;k<3;k++){x.fillStyle='#4a3a2c';archPath(px+6+k*22,b,16,28);x.fill()}
@@ -456,7 +485,8 @@ function mountMary(cx,b){x.fillStyle='#5f7a4a';x.beginPath();x.moveTo(cx-90,b);x
   x.fillStyle='#d8d0c0';for(let k=0;k<6;k++)x.fillRect(cx-6-k*3,bb+2+k*5,12+k*6,2);if(FAIR){for(let k=0;k<6;k++){lit(cx-40+k*16,b-6,0,'d')}seen('fair',cx)}}
 function cottage(i,px,b){const w=62,h=42+hs(i)*12,c=['#f4e6c8','#cfe2d0','#f2d0c8','#d8e0f0'][Math.floor(hs(i+.6)*4)];x.fillStyle=c;x.fillRect(px,b-h,w,h);
   x.fillStyle='#b8542e';x.beginPath();x.moveTo(px-4,b-h);x.lineTo(px+w/2,b-h-20);x.lineTo(px+w+4,b-h);x.fill();x.strokeStyle='#8a3a1e';x.lineWidth=.6;for(let k=1;k<5;k++){x.beginPath();x.moveTo(px-4+k*3,b-h-k*4);x.lineTo(px+w+4-k*3,b-h-k*4);x.stroke()}
-  x.fillStyle='#6a3a1e';x.fillRect(px+4,b-h+12,w-8,2);for(let k=0;k<8;k++)x.fillRect(px+5+k*7,b-h+4,1.2,8);x.fillStyle='#2a6a8a';x.fillRect(px+10,b-24,10,24);x.fillRect(px+38,b-22,14,12);if(nightW()>.3)lit(px+45,b-16,0,'w')}
+  x.fillStyle='#6a3a1e';x.fillRect(px+4,b-h+12,w-8,2);for(let k=0;k<8;k++)x.fillRect(px+5+k*7,b-h+4,1.2,8);x.fillStyle='#2a6a8a';x.fillRect(px+10,b-24,10,24);x.fillRect(px+38,b-22,14,12);if(nightW()>.3)lit(px+45,b-16,0,'w');
+  if(XMAS){const sx=px+w/2,sy=b-h+6+Math.sin(t/30+i)*1,c=['#ff3d6a','#ffd23a','#4fb0ff','#ff8a1c'][((i%4)+4)%4];x.strokeStyle='#5a3a1e';x.lineWidth=.5;x.beginPath();x.moveTo(sx,b-h-2);x.lineTo(sx,sy-6);x.stroke();x.fillStyle=c;x.beginPath();for(let k=0;k<10;k++){const a=-PI/2+k*PI/5,rr2=k%2?2.6:6.4;x.lineTo(sx+Math.cos(a)*rr2,sy+Math.sin(a)*rr2)}x.closePath();x.fill();x.fillStyle=c+'aa';x.fillRect(sx-2.4,sy+5,1,7);x.fillRect(sx+1.4,sy+5,1,8);if(nightW()>.3)lit(sx,sy,16,'255,210,150')}}
 function muralWall(px,b){x.fillStyle='#e8dcc8';x.fillRect(px-36,b-56,72,56);x.fillStyle='#2a2a3a';x.fillRect(px-36,b-56,72,56);
   x.fillStyle='#f2c49a';x.beginPath();x.ellipse(px-6,b-28,14,18,0,0,7);x.fill();x.fillStyle='#1a1a1a';x.beginPath();x.ellipse(px-6,b-42,15,8,0,PI,0);x.fill();x.fillRect(px-21,b-42,6,16);
   x.fillStyle='#1a1a1a';x.fillRect(px-12,b-30,4,2);x.fillRect(px-2,b-30,4,2);x.strokeStyle='#8a3a2a';x.lineWidth=1;x.beginPath();x.arc(px-6,b-21,4,.2,PI-.2);x.stroke();
@@ -480,7 +510,7 @@ function drawBandra(){const s1=sX*.07,s2=sX*.45;
     if(m===1){muralWall(px2+50,GROUND);seen('mural',px2+50)}else if(m===4){mannat(px2+50,GROUND);seen('mannat',px2+50)}else if(m===6){bandstandRocks(px2+50,GROUND);seen('bandstand',px2+50)}
     else{cottage(i,px2+20,GROUND);if(m===3){x.fillStyle='#f4f0e0';x.fillRect(px2+90,GROUND-30,3,30);x.fillRect(px2+85,GROUND-24,13,3);x.fillStyle='#ffd23a';for(let q=0;q<4;q++){x.beginPath();x.arc(px2+86+q*3.4,GROUND-21+(q%2),1.2,0,7);x.fill()}seen('cross',px2+91)}}}}
 function groundBandra(){x.fillStyle='#5a5e62';x.fillRect(0,GROUND,W,H-GROUND);x.fillStyle='#c0bcb0';x.fillRect(0,GROUND,W,8);x.fillStyle='#ffffff80';for(let i=0;i<12;i++){const lx=((i*40-sX)%(W+40)+W+40)%(W+40)-20;x.fillRect(lx,GROUND+30,18,2)}
-  props(j=>{const r=hs(j*1.9+5);return r<.3?'auto':r<.45?'dog':r<.58?'panipuri':r<.68?'crowpost':r<.78?'jog':null},110)}
+  props(j=>{const r=hs(j*1.9+5);if(XMAS&&((j%6)+6)%6===3)return'carols';return r<.3?'auto':r<.45?'dog':r<.58?'panipuri':r<.68?'crowpost':r<.78?'jog':null},110)}
 const SCENES={marine:[drawMarine,groundMarine],gateway:[drawGateway,groundGateway],fort:[drawFort,groundFort],bandra:[drawBandra,groundBandra]};
 // a skein of flamingos crossing the sky: Falooda's family on their way to Sewri
 let flockRun=false;
@@ -555,7 +585,7 @@ function addItem(px,g,gp){const pv=trees[trees.length-1];if(!pv||spawned<4)retur
   if(!goldDone&&!gold&&score>=8&&Math.random()<.06){goldDone=true;items.push({k:'rose',x:px-SPACING/2+TW/2,y:clamp((pv.g+pv.gp/2+g+gp/2)/2,90,GROUND-60),got:0});return}
   if(score>=3&&r<.1&&!pw.chai&&!pw.kokum&&!pw.local&&!items.some(i=>POWERS.includes(i.k)))k=POWERS[Math.random()*3|0];else if(r<.48)k=FOODS[Math.random()*3|0];
   if(k){const tough=mode==='hard'||mode==='monsoon',pwr=POWERS.includes(k),side=Math.random()<.5?-1:1,iy=(pv.g+pv.gp/2+g+gp/2)/2+(tough?side*(pwr?58+Math.random()*22:12+Math.random()*22):Math.random()*36-18);items.push({k,x:px-SPACING/2+TW/2,y:clamp(iy,80,GROUND-45),got:0})}}
-function grab(it){if(FOODS.includes(it.k)){const n=pw.local?2:1;score+=n;pop=1;pops.push({x:it.x,y:it.y-10,s:'+'+n,l:1});tone(988,1318,.08,.05,'triangle');tone(1318,1760,.1,.04,'triangle',.06);
+function grab(it){if(FOODS.includes(it.k)){frCount++;const n=pw.local?2:1;score+=n;pop=1;pops.push({x:it.x,y:it.y-10,s:'+'+n,l:1});tone(988,1318,.08,.05,'triangle');tone(1318,1760,.1,.04,'triangle',.06);
     if(quiet()&&Math.random()<.5)say(it.k==='vadapav'?['Vada pav! Mumbai ka burger 🤤','Ek vada pav, sukha chutney extra 🌶️','Vada pav ke bina din adhoora 😋']:it.k==='bhel'?['Chowpatty ki bhel! Puri se khao 😋','Bhel puri, teekha-meetha mix 🤤','Ek bhel, kam teekha… nahi, zyada teekha 🌶️']:['Bombay sandwich! Chutney, aloo, beetroot 🥪','Toast karke dena, bhau 😋','Sandwich wale ka masala ek number 🤤'],0);return}
   jingle();
   if(it.k==='rose'){goldRun=true;flash=.6;say(['Royal Falooda! ✨ Badshah wala','Main hoon Royal Falooda! 👑💗'],170);egg('gold');return}
@@ -642,7 +672,7 @@ loadEggs();
 const EG=document.getElementById('egg');function paintEggs(){const n=Object.keys(EGGS).length;EG.textContent='🔍 Mumbai secrets found: '+found.size+' / '+n+(found.size===n?' · Asli Mumbaikar! 👑':found.size<3?' · fly close to find them':'')}
 addEventListener('storage',e=>{if(e.key==='falooda_eggs'){loadEggs();paintEggs()}});
 const toasts=[];
-function egg(k){if(!EGGS[k]||found.has(k))return;loadEggs();found.add(k);store.set('eggs',JSON.stringify([...found]));paintEggs();toasts.push({s:'🔍 Mumbai secret: '+EGGS[k]+'  ('+found.size+'/'+Object.keys(EGGS).length+')',l:200});[1568,2093,2637].forEach((f,i)=>tone(f,f,.08,.035,'triangle',.3+i*.08))}
+function egg(k){if(!EGGS[k]||found.has(k))return;loadEggs();found.add(k);store.set('eggs',JSON.stringify([...found]));paintEggs();medCheck();toasts.push({s:'🔍 Mumbai secret: '+EGGS[k]+'  ('+found.size+'/'+Object.keys(EGGS).length+')',l:200});[1568,2093,2637].forEach((f,i)=>tone(f,f,.08,.035,'triangle',.3+i*.08))}
 const CALL={dabba:['Dabbawala! 1890 se, lunch ekdum on time 🍱','Dabba code: rang, number, akshar. Galti? Kabhi nahi 🍱'],indicator:['Indicator pe “F”! Fast local, beech ke stations tata bye bye 🚆','15 dabba ki Virar fast… dhakka pakka 😱'],
   padmini:['Aakhri Padmini! 1964–2023, ab sirf yaadon mein 🖤💛','MH-01-JA-2556… Mumbai ki aakhri Padmini taxi 🥹'],taxifab:['Taxi Fabric! Seat cover pe bhi art 🎨'],dd:['Double-decker wapas! Ab AC aur electric ⚡🚌','Upar wali seat, sabse aage. Best seat in BEST 😎'],
   auto:['Auto mil gaya! South Bombay mein inki entry nahi 🛺😅','Bandra se aage hi auto milta hai, bhidu 🛺'],waves:['High tide! BMC bol raha hai, door raho 🌊','Lehar ne Marine Drive pe sabko nehla diya 🌊😂'],necklace:['Queen’s Necklace! Upar se dekho, moti jaisa ✨','Raat ko Marine Drive… sona hi sona 💛'],
@@ -658,7 +688,7 @@ const CALL={dabba:['Dabbawala! 1890 se, lunch ekdum on time 🍱','Dabba code: r
   bachelorr:['Bachelorr’s ki green chilli ice cream! Haan, mirchi wali 🌶️🍦','Chowpatty ke saamne Bachelorr’s, ek mango cream please 🥭'],wankhede:['Wankhede! 2011, Dhoni ka chhakka 🏏🏆','Wankhede ki floodlights, Marine Drive se dikhti hain 🏟️'],
   kanga:['Kanga League! Baarish mein cricket, sirf Mumbai mein 🏏🌧️','Geela maidan, geeli ball, Kanga League ka jalwa 🏏'],gully:['Gully cricket! One tappa one hand, out! 🏏','Khidki tooti toh match khatam, sab bhaago 🏏😅'],
   late:['Central line 20 minute late… baarish hai, boss 🌧️🚆','“Gaadi late chal rahi hai” — har monsoon ka gaana 🚆'],haji:['Haji Ali! Raasta sirf low tide pe dikhta hai 🌊','1431 se samandar ke beech 🤍'],
-  cross:['Bandra ki gully ka cross! Har gaothan ka apna ✝️🌼','Ranwar ke purane bungalow, aur gully ka cross ✝️'],rajabai:['Rajabai Clock Tower! Big Ben ki Mumbai wali behen 🕰️'],shivaji:['Chhatrapati Shivaji Maharaj, Gateway ke saamne 🐎🙏']};
+  cross:['Bandra ki gully ka cross! Har gaothan ka apna ✝️🌼','Ranwar ke purane bungalow, aur gully ka cross ✝️'],xmas:['Bandra ki Christmas! Har ghar pe sitara ⭐','Hill Road pe Christmas shopping, phir carols 🎄🎶'],rajabai:['Rajabai Clock Tower! Big Ben ki Mumbai wali behen 🕰️'],shivaji:['Chhatrapati Shivaji Maharaj, Gateway ke saamne 🐎🙏']};
 // A secret only counts if Falooda goes for it: fly right past it, low for street-level ones and high for sky ones,
 // and not in the first few points. Just seeing it on screen gets a comment, not the secret.
 // most secrets are at street level (fly low); a few are in the sky or far out and need their own height
@@ -674,7 +704,7 @@ function addTree(px){const M=MODES[mode],warm=Math.max(0,3-spawned)*10,gp=Math.r
 let gust=null;
 function reset(){flockRun=FLAMS||Math.random()<.35||/all/.test(location.hash);goldRun=false;goldDone=false;gust=null;st='ready';score=0;t=0;dayC=DAY0;bird={y:H*.42,v:0,a:0};trees=[];items=[];pops=[];parts=[];spawned=0;pw={chai:0,kokum:0,local:0};bs=1;callouts={};talk=null;talkEnd=-999;fw=[];
   for(let i=0;i<4;i++)addTree(W+120+i*SPACING)}
-function flap(){if(st==='ready'){st='play';ov.classList.add('off');say([{marine:'Chalo, Marine Drive! 🌊',gateway:'Chalo, Gateway! 🚤',fort:'Chalo, CSMT! 🚆',bandra:'Chalo, Bandra! 🌉'}[place]],120)}
+function flap(){if(!ALB.hidden)return;if(st==='ready'){st='play';progStart();ov.classList.add('off');say([{marine:'Chalo, Marine Drive! 🌊',gateway:'Chalo, Gateway! 🚤',fort:'Chalo, CSMT! 🚆',bandra:'Chalo, Bandra! 🌉'}[place]],120)}
   if(st==='play'){bird.v=FLAP;whoosh();if(Math.random()<.12)chirp()}
   else if(st==='over'&&t>30){reset();ov.classList.remove('off');show('Udd, Falooda!',msg(),fact())}}
 function die(){takeSnap();st='over';t=0;shake=14;flash=1;squawk();say(mode==='monsoon'&&Math.random()<.5?crashP.monsoon:Math.random()<.5?crashP[place]:crashAll,9999);
@@ -717,11 +747,11 @@ function step(){t++;
     if(nightW()<.4&&Math.random()<.08)caw();if(MONTH>=3&&MONTH<=7&&place==='bandra'&&nightW()<.4&&Math.random()<.08)koel()}
   if(mode==='monsoon'&&st==='play'&&t%90===0)noise(1.6,.02,2200,.3);
   // Diwali: fireworks over the city at night
-  if(DIWALI&&nightW()>.5&&Math.random()<.02){const fx2=40+Math.random()*(W-80),fy2=80+Math.random()*120,c=['#ffd23a','#ff5d8f','#6dd0ff','#a6ff8a','#ffffff'][Math.random()*5|0];for(let k=0;k<30;k++){const a=k/30*PI*2,v=1+Math.random()*1.4;fw.push({x:fx2,y:fy2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
+  if((DIWALI||NYE)&&nightW()>.5&&Math.random()<(NYE?.05:.02)){const fx2=40+Math.random()*(W-80),fy2=80+Math.random()*120,c=['#ffd23a','#ff5d8f','#6dd0ff','#a6ff8a','#ffffff'][Math.random()*5|0];for(let k=0;k<30;k++){const a=k/30*PI*2,v=1+Math.random()*1.4;fw.push({x:fx2,y:fy2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
   for(const p of fw){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.02;p.l-=.014}fw=fw.filter(p=>p.l>0);
   if(st==='play'&&quiet()&&t%400===0&&mode==='monsoon'&&score>=3&&!callouts.rain){callouts.rain=1;say(['Chhatri kidhar hai?! ☔','Baarish mein vada pav, aur kya chahiye 🌧️','Aaj toh rain holiday pakka 🌧️🙏'],130)}
   if(st==='play'&&nightW()>.6&&!callouts.night&&quiet()){callouts.night=1;say(['Raat ho gayi, Marine Drive pe hawa khaate hain 🌙','Mumbai kabhi nahi soti 🌃'],120)}
-  pop*=.88;shake*=.85;flash*=.85}
+  progStep();pop*=.88;shake*=.85;flash*=.85}
 
 function draw(){lights=[];for(const c of[mainX,landX]){c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.setLineDash([])}x=mainX;x.save();if(shake>.5)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   drawSky();for(const p of fw){x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,1.6,1.6)}x.globalAlpha=1;
@@ -809,6 +839,80 @@ OFB.addEventListener('click',()=>{const tb=topBest(),av=OUTFITS.filter(o=>o.need
 let subN=0,subT=0;document.getElementById('sub').addEventListener('click',e=>{e.stopPropagation();const now=Date.now();subN=now-subT<1500?subN+1:1;subT=now;if(subN>=7){subN=0;toggleGold()}});
 function toggleGold(){gold=!gold;store.set('gold',gold?'1':'0');unlock();jingle();if(gold)egg('gold');if(st!=='play')show(gold?'Royal Falooda!':'Udd, Falooda!',gold?'Secret unlocked: Falooda is golden, like a Royal Falooda at Badshah. Tap the subtitle 7 times again to switch back.':msg(),fact())}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let konI=0;addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;konI=e.code===KON[konI]?konI+1:e.code===KON[0]?1:0;if(konI===KON.length){konI=0;toggleGold()}});
+// ---------------- album, medals and the daily challenge ----------------
+// Progress lives on this phone: places played, medals, the daily challenge and its streak (days counted in India time).
+const DAYN=o=>Math.floor((Date.now()+5.5*3600e3)/864e5)+(o||0);
+let PG={maps:{},med:{},streak:{n:0,last:-9,total:0},reto:{day:-1,done:false,best:0}};
+try{const v=JSON.parse(store.get('pg')||'null');if(v&&typeof v==='object')PG={...PG,...v}}catch(e){}
+const pgSave=()=>store.set('pg',JSON.stringify(PG));
+const PLACEK=Object.keys(PLACES),HM=MODES.smog?'smog':'monsoon',ALBG={marine:['necklace','waves','bhel','chana','bachelorr','wankhede'],gateway:['bombil','evictoria','kalaghoda','mondegar','bademiya'],fort:['dabba','indicator','late','irani','badshah','merijaan','britannia','kanga','dd'],bandra:['auto','mannat','bandstand','mural','haji','cross']},EHINT=k=>({late:'Monsoon mode',kanga:'Monsoon mode',waves:'high tide',bademiya:'at night',necklace:'at night',padmini:'rare · 30 Oct',flock:'up high · Nov to May',wankhede:'up high',haji:'out in the bay',indicator:'top of a board',dabba:'weekday lunchtime is best',gold:'tap the subtitle…'}[k]||(COND[k]?'':'fly low'));
+function retoHoy(){const d=DAYN(),r=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},m=PLACEK[(d*3+(r(d*1.37)*4|0))%4],ty=d%4,P=PLACES[m];
+  if(ty===1){const n=8+(r(d*2.1)*5|0);return{m,ty,n,txt:n+' snacks in '+P+' · Medium+'}}
+  if(ty===3){const n=5+(r(d*5.9)*3|0);return{m,ty,n,txt:n+' snacks in '+P+' · Hard'}}
+  if(ty===2){const n=20+(r(d*3.3)*3|0)*5;return{m,ty,n,txt:n+' pts in '+P+' · '+MODES[HM].label}}
+  const n=30+(r(d*4.7)*4|0)*5;return{m,ty,n,txt:n+' pts in '+P+' · Medium+'}}
+function racha(){const s=PG.streak;return s.last===DAYN()||s.last===DAYN(-1)?s.n:0}
+function retoState(){if(PG.reto.day!==DAYN())PG.reto={day:DAYN(),done:false,best:0};return PG.reto}
+const MEDALS=[['trot','🗺️','Ghumakkad','Play all 4 places',()=>PLACEK.every(m=>PG.maps[m])],['night','🌙','Night owl','Keep flying till the moon is out',()=>st==='play'&&nightW()>.6],
+  ['cent','💯','Century','100 pts in one flight',()=>score>=100],['hard','🎯','Bindaas','40 pts on Hard',()=>mode==='hard'&&score>=40],['tough','☔','Monsoon survivor','50 pts in '+MODES[HM].label+' mode',()=>mode===HM&&score>=50],
+  ['daily','📅','Regular','Finish 5 daily challenges',()=>(PG.streak.total||0)>=5],['week','🔥','Ek hafta','A 7-day streak',()=>racha()>=7],
+  ['col','📖','Collector','Find 15 secrets',()=>found.size>=15],['full','👑','Asli Mumbaikar','Find every secret',()=>found.size>=Object.keys(EGGS).length]];
+let frCount=0;
+function banner(s){toasts.push({s,l:200});[1046,1318,1568].forEach((f,i)=>tone(f,f,.1,.035,'triangle',i*.09))}
+function medCheck(){for(const[id,e,n,,f]of MEDALS)if(!PG.med[id]){let ok=false;try{ok=f()}catch(er){}if(ok){PG.med[id]=1;pgSave();banner(e+' Medal: '+n+'!')}}}
+function progStart(){frCount=0;if(!PG.maps[place]){PG.maps[place]=1;pgSave()}medCheck()}
+function progStep(){if(st!=='play')return;const R=retoState(),r=retoHoy();
+  if(!R.done&&place===r.m){const v=r.ty===1||r.ty===3?frCount:score,ok=r.ty===3?mode==='hard':r.ty===2?mode===HM:mode!=='easy';if(ok&&v>R.best)R.best=v;
+    if(ok&&v>=r.n){R.done=true;const S=PG.streak;S.n=S.last===DAYN(-1)?S.n+1:S.last===DAYN()?S.n:1;S.last=DAYN();S.total=(S.total||0)+1;pgSave();banner('🔥 Daily challenge done! Streak: '+S.n+(S.n===1?' day':' days'));say(['Aaj ka challenge, done! Kal milte hain 🔥','Challenge complete! Streak chalu hai 🔥'],150)}}
+  if(t%30===0)medCheck()}
+const RT=document.getElementById('reto'),AB=document.getElementById('albb'),ALB=document.getElementById('alb');
+function paintReto(){const r=retoHoy(),R=retoState(),n=racha();RT.classList.toggle('done',R.done);
+  RT.textContent=R.done?'✅ Today’s challenge done · 🔥 '+n+(n===1?' day':' days'):'🔥 '+n+' · Aaj: '+r.txt+(R.best?' · '+Math.min(R.best,r.n)+'/'+r.n:'');
+  AB.textContent='📖 Secrets '+found.size+'/'+Object.keys(EGGS).length+' · Album'}
+paintReto();setInterval(()=>{if(!ov.classList.contains('off'))paintReto()},1500);
+for(const el of[RT,AB,ALB])el.addEventListener('pointerdown',e=>e.stopPropagation());
+// tapping the challenge takes you to today's place
+RT.addEventListener('click',()=>{if(st==='play')return;const m=retoHoy().m;RT.blur();if(m!==place){const b=PL.querySelector('[data-p="'+m+'"]');if(b)b.click()}});
+const EMO=/\p{Extended_Pictographic}/u;
+function chip(e,n,sub,ok){const d=document.createElement('div');d.className='chip'+(ok?'':' no');const b=document.createElement('b');b.textContent=ok?e:'❓';const s=document.createElement('span');s.textContent=ok?n:'???';if(sub){const m=document.createElement('small');m.textContent=sub;s.append(m)}d.append(b,s);return d}
+function eggChip(k){const ok=found.has(k),m=CALL[k]&&CALL[k][0].match(EMO);return chip(m?m[0]:'🔍',EGGS[k],ok?'':EHINT(k),ok)}
+function openAlb(){if(st==='play')return;const N=Object.keys(EGGS).length,S=PG.streak;
+  document.getElementById('albs').textContent=found.size+' of '+N+' secrets · 🔥 streak of '+racha()+' · '+(S.total||0)+' daily challenges done. Secrets only count when you fly right past them, after 5 points.';
+  document.getElementById('albm').replaceChildren(...MEDALS.map(([id,e,n,d])=>{const c=chip(e,n,d,!!PG.med[id]);if(!PG.med[id]){c.querySelector('b').textContent='🔒';c.querySelector('span').firstChild.textContent=n}return c}));
+  const parts=[],seenK=new Set();for(const m of PLACEK){const L=ALBG[m].filter(k=>EGGS[k]);L.forEach(k=>seenK.add(k));const h=document.createElement('h4');h.textContent=PLACES[m]+' · '+L.filter(k=>found.has(k)).length+'/'+L.length;const g=document.createElement('div');g.className='chips';g.append(...L.map(eggChip));parts.push(h,g)}
+  const rest=Object.keys(EGGS).filter(k=>!seenK.has(k));if(rest.length){const h=document.createElement('h4');h.textContent='All over the city · '+rest.filter(k=>found.has(k)).length+'/'+rest.length;const g=document.createElement('div');g.className='chips';g.append(...rest.map(eggChip));parts.push(h,g)}
+  document.getElementById('albl').replaceChildren(...parts);ALB.hidden=false;document.getElementById('albx').focus()}
+function closeAlb(){ALB.hidden=true;AB.focus()}
+AB.addEventListener('click',openAlb);document.getElementById('albx').addEventListener('click',closeAlb);ALB.addEventListener('click',e=>{if(e.target===ALB)closeAlb()});
+addEventListener('keydown',e=>{if(!ALB.hidden&&e.key==='Escape')closeAlb()});
+
+// ---------------- music ----------------
+// A soft loop for each place: a tabla-like theka underneath and a little tune on that place's raga or scale.
+// Quieter at night and in the rain, and silent when the sound is off or the round is over.
+const TUNES={marine:{bpm:88,root:262,sc:[0,2,4,7,9],inst:'triangle',vib:0,th:'D..nD.n.',den:.5},gateway:{bpm:92,root:294,sc:[0,2,4,5,7,9,11],inst:'sine',vib:1,th:'D.n.D.n.',den:.45},
+  fort:{bpm:120,root:247,sc:[0,1,4,5,7,8,11],inst:'sawtooth',vib:0,th:'DnDnD.nk',den:.55},bandra:{bpm:104,root:330,sc:[0,2,4,5,7,9,11],inst:'triangle',vib:0,th:'D.nnD.nn',den:.6}};
+let muG=null,muNext=0,muStep=0,muKey='';
+function muVoice(f,at,d,v,type,vib){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,at);
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.2;lg.gain.value=f*.01;l.connect(lg).connect(o.frequency);l.start(at);l.stop(at+d+.05)}
+  lp.type='lowpass';lp.frequency.value=type==='sine'?5000:type==='triangle'?2600:1300;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.03);g.gain.setValueAtTime(v,at+d*.55);g.gain.exponentialRampToValueAtTime(.0005,at+d);
+  o.connect(lp).connect(g).connect(muG);o.start(at);o.stop(at+d+.05)}
+function muDrum(at,k,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  if(k==='D'){o.frequency.setValueAtTime(150,at);o.frequency.exponentialRampToValueAtTime(68,at+.28);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0005,at+.32)}
+  else{o.frequency.setValueAtTime(k==='n'?560:360,at);g.gain.setValueAtTime(v*.55,at);g.gain.exponentialRampToValueAtTime(.0005,at+(k==='n'?.13:.06))}
+  o.connect(g).connect(muG);o.start(at);o.stop(at+.36)}
+function tuneNow(){const T=TUNES[place],n=nightW()>.5;return{...T,key:place+(n?'N':'D'),bpm:T.bpm*(n?.82:1),den:T.den*(n?.7:1),inst:n&&T.inst!=='sine'?'triangle':T.inst}}
+function muSched(T,s,at){const sp=60/T.bpm/2,bar=Math.floor(s/8)%8,i=s%8,sd=T.root*.01,h=n=>{const v=Math.sin(n*91.7+sd*37)*43758.5453;return v-Math.floor(v)};
+  const dk=T.th[i];if(dk&&dk!=='.')muDrum(at,dk,.7);
+  if(bar===7&&i===0){muVoice(T.root,at,sp*6,.5,T.inst,T.vib);return}if(bar===7&&i>0)return;
+  if(h(bar*8+i)<T.den){const L=T.sc.length,dg=Math.round(L*.9+Math.sin((bar*8+i)*.55+sd)*L*.8+(h(bar*8+i+50)-.5)*2),o=Math.floor(dg/L),f=T.root*Math.pow(2,(T.sc[((dg%L)+L)%L]+12*o)/12);
+    muVoice(Math.min(f,1400),at,sp*(h(bar*8+i+90)<.3?3:1.7),.5,T.inst,T.vib)}}
+function music(){if(!ac||ac.state!=='running')return;const on=sound&&st!=='over'&&!document.hidden&&ALB.hidden;
+  if(!muG){muG=ac.createGain();muG.gain.value=0;muG.connect(ac.destination)}
+  muG.gain.setTargetAtTime(on?(mode===HM?.035:nightW()>.5?.04:.055):0,ac.currentTime,.35);if(!on){muNext=0;return}
+  const T=tuneNow();if(muKey!==T.key){muKey=T.key;muStep=0;muNext=0}if(muNext<ac.currentTime)muNext=ac.currentTime+.06;
+  const sp=60/T.bpm/2;while(muNext<ac.currentTime+.35){muSched(T,muStep,muNext);muStep++;muNext+=sp}}
+setInterval(music,120);
+
 // One game, two cities: the city row swaps between Delhi (Jalebi) and Mumbai (Falooda), and the home link remembers the last one.
 try{localStorage.setItem('radhika_city','mumbai')}catch(e){}
 {const CT=document.getElementById('city');CT.addEventListener('pointerdown',e=>e.stopPropagation());CT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st==='play'||b.dataset.c==='mumbai')return;try{localStorage.setItem('radhika_city',b.dataset.c)}catch(e){}location.href='../'+b.dataset.c+'/'})}

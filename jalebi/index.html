@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Udd, Jalebi!</title>
 <meta name="claude:search" content="Udd, Jalebi! is a one-button arcade game: tap to flap Jalebi, a little Delhi house sparrow, past wire tangles and shop signs in Chandni Chowk, jamun trees at India Gate, ashoka trees in Lodhi Garden and old stone pillars at Qutub Minar. Grab jalebis, samosas and golgappas, sip kulhad chai to go invincible, survive Smog mode, and hunt for 21 hidden Delhi secrets like a bird hospital, BSF camels and a golden sparrow. A flappy-bird style game with a day and night sky.">
 <meta name="description" content="Fly Jalebi, Delhi's state bird (a house sparrow), across Delhi. One tap to flap.">
@@ -59,7 +59,24 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 #of{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap}
 #ofb{pointer-events:auto;font:700 .88em "Baloo 2",sans-serif;color:#2c1200;background:var(--leaf);border:0;border-radius:999px;padding:0 1em;min-height:2.4em;cursor:pointer}
 #ofn{font-size:.78em;opacity:.8}
-#egg{font-size:.76em;opacity:.85;margin:0}
+#egg{display:none}
+#eggrow{display:flex;gap:.5em;align-items:center;justify-content:center;flex-wrap:wrap}
+#albb,#reto{pointer-events:auto;font:700 .78em "Baloo 2",sans-serif;border:0;border-radius:999px;cursor:pointer;line-height:1.25}
+#albb{color:#2a1a00;background:var(--leaf);padding:0 .9em;min-height:2.2em}
+#reto{justify-self:center;color:#3a2600;background:#ffe9a8;padding:.35em 1em;max-width:100%}
+#reto.done{background:#9ff0c0;color:#0c3b2c}
+#alb{position:fixed;inset:0;z-index:50;background:#0009;display:grid;place-items:center;padding:12px}
+#alb[hidden]{display:none}
+#albc{position:relative;width:min(100%,26em);max-height:calc(100dvh - 24px);overflow:auto;background:var(--deep);border:2px solid var(--sun);border-radius:1.2em;padding:1em 1em 1.2em;font-size:14px;text-align:left;overscroll-behavior:contain;-webkit-user-select:text;user-select:text}
+#albc h3{margin:0 2em .2em 0;color:var(--sun);font-size:1.3em}
+#albc h4{margin:.9em 0 .35em;font-size:1em;color:#ffe08a}
+#albs{margin:0;opacity:.85;font-size:.9em}
+#albx{position:absolute;top:.5em;right:.5em;font:700 1em "Baloo 2",sans-serif;width:2.2em;height:2.2em;border-radius:50%;border:0;background:#ffffff1a;color:var(--ink);cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.35em}
+.chip{display:flex;gap:.45em;align-items:center;background:#ffffff14;border-radius:.7em;padding:.35em .55em;font-size:.88em;line-height:1.2}
+.chip b{font-size:1.35em;line-height:1}.chip small{display:block;opacity:.7;font-size:.85em}.chip.no{opacity:.5}
+#reto:focus-visible,#albb:focus-visible,#albx:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
 h1 small{cursor:pointer}
 .sh{pointer-events:auto;font:800 .8em "Baloo 2",sans-serif;color:#3a1800;background:var(--sun);border:0;border-radius:999px;padding:0 .9em;min-height:2.3em;cursor:pointer}.sh[hidden]{display:none}
 input{-webkit-user-select:text;user-select:text}
@@ -90,6 +107,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.hint,#card h2{animation:none}}
 footer{text-align:center;font-size:clamp(11px,3.1vw,14px);opacity:.78;padding:6px 10px 10px}
 </style>
+<script>
+// Phones: no pinch or double-tap zoom on the game (it made the page stick zoomed in on iPhone)
+document.addEventListener('gesturechange',e=>{if(e.scale>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{const v=window.visualViewport;if(e.touches&&e.touches.length>1&&(!v||v.scale<=1.01))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+</script>
 </head>
 <body>
 <header><h1>Udd, <span>Jalebi</span>!<small id="sub" lang="hi">उड़, जलेबी! · a Delhi gauraiya</small></h1><div class="hr"><button id="snd" type="button" aria-pressed="true">Sound on</button><p>Best: <b id="best">0</b></p></div></header>
@@ -99,11 +122,13 @@ footer{text-align:center;font-size:clamp(11px,3.1vw,14px);opacity:.78;padding:6p
 <div id="pl" role="group" aria-label="Place"><button type="button" data-p="chowk">Chandni Chowk</button><button type="button" data-p="gate">India Gate</button><button type="button" data-p="lodhi">Lodhi Garden</button><button type="button" data-p="qutub">Qutub Minar</button></div>
 <div id="lv" role="group" aria-label="Level"><button type="button" data-m="easy">Easy</button><button type="button" data-m="medium">Medium</button><button type="button" data-m="hard">Hard</button><button type="button" data-m="smog">Smog</button></div>
 <div id="of"><button id="ofb" type="button">Outfit: none ›</button><span id="ofn"></span><button id="shr" class="sh" type="button" hidden>📤 Share</button><button id="pho" class="sh" type="button" hidden>📸 Photo</button></div>
-<p id="egg"></p>
+<button id="reto" type="button"></button>
+<div id="eggrow"><p id="egg"></p><button id="albb" type="button">📖 Album</button></div>
 <p class="hint" id="hint">✦ tap to start ✦</p>
 <form id="nf" hidden><label for="nick">Put your name on the leaderboard</label><div><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Your name"><button type="submit">Save</button></div></form>
 <div id="lb" hidden><div id="lbh"><h3 id="lbt">Leaderboard</h3><div id="per" hidden><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button></div></div><ol id="lbl"></ol><div id="lbf"><span id="lbn"></span><button id="rename" type="button" hidden>Change name</button></div></div>
 </div></div></div></main>
+<div id="alb" hidden><div id="albc" role="dialog" aria-modal="true" aria-labelledby="albt"><button id="albx" type="button" aria-label="Close">✕</button><h3 id="albt">📖 Album</h3><p id="albs"></p><h4>Medals</h4><div class="chips" id="albm"></div><div id="albl"></div></div></div>
 <footer>Fly Jalebi, Delhi's state bird, across the city. Tap, click or press space.</footer>
 <script>
 {
@@ -125,6 +150,7 @@ let place=PLACES[store.get('place')]?store.get('place'):'chowk';
 const MONTH=new Date().getMonth()+1,DATE=new Date().getDate();
 // Seasons change the city: winter haze and fog, kites around Independence Day, Diwali lights and fireworks, koels in summer.
 const WINTER=MONTH>=11||MONTH<=2,KITES=MONTH===8&&DATE<=20,DIWALI=(MONTH===10&&DATE>=15)||(MONTH===11&&DATE<=20),KOEL=MONTH>=3&&MONTH<=7;
+const NYE=(MONTH===12&&DATE===31)||(MONTH===1&&DATE===1),XMAS=(MONTH===12)||(MONTH===1&&DATE<=6);
 const hs=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -544,7 +570,7 @@ function addItem(px,g,gp){const pv=trees[trees.length-1];if(!pv||spawned<4)retur
   if(!goldDone&&!gold&&score>=8&&Math.random()<.06){goldDone=true;items.push({k:'sona',x:px-SPACING/2+TW/2,y:clamp((pv.g+pv.gp/2+g+gp/2)/2,90,GROUND-60),got:0});return}
   if(score>=3&&r<.1&&!pw.chai&&!pw.churan&&!pw.bhang&&!items.some(i=>POWERS.includes(i.k)))k=POWERS[Math.random()*3|0];else if(r<.48)k=FOODS[Math.random()*3|0];
   if(k){const tough=mode==='hard'||mode==='smog',pwr=POWERS.includes(k),side=Math.random()<.5?-1:1,iy=(pv.g+pv.gp/2+g+gp/2)/2+(tough?side*(pwr?58+Math.random()*22:12+Math.random()*22):Math.random()*36-18);items.push({k,x:px-SPACING/2+TW/2,y:clamp(iy,80,GROUND-45),got:0})}}
-function grab(it){if(FOODS.includes(it.k)){const n=pw.bhang?2:1;score+=n;pop=1;pops.push({x:it.x,y:it.y-10,s:'+'+n,l:1});tone(988,1318,.08,.05,'triangle');tone(1318,1760,.1,.04,'triangle',.06);
+function grab(it){if(FOODS.includes(it.k)){frCount++;const n=pw.bhang?2:1;score+=n;pop=1;pops.push({x:it.x,y:it.y-10,s:'+'+n,l:1});tone(988,1318,.08,.05,'triangle');tone(1318,1760,.1,.04,'triangle',.06);
     if(quiet()&&Math.random()<.5)say(it.k==='jalebi'?['Garam garam jalebi! 🤤','Apne naam wali jalebi 😍','Chashni wali jalebi! 🍯']:it.k==='samosa'?['Samosa with hari chutney 🤤','Ek samosa aur, bhaiya! 🥟','Aloo samosa, ekdum crispy 😋']:['Golgappe! Teekha pani daalna 🌶️','Ek aur golgappa, bhaiya! 😋','Sookha puri bhi dena 😋'],0);return}
   jingle();
   if(it.k==='sona'){goldRun=true;flash=.6;say(['Sone ki chidiya! ✨ India ko yahi kehte the','Main hoon sone ki chidiya! 👑✨'],170);egg('gold');return}
@@ -621,7 +647,7 @@ const EG=document.getElementById('egg');function paintEggs(){EG.textContent='�
 function loadEggs(){try{for(const k of JSON.parse(store.get('eggs')||'[]'))if(EGGS[k])found.add(k)}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='jalebi_eggs'){loadEggs();paintEggs()}});
 const toasts=[];
-function egg(k){if(!EGGS[k]||found.has(k))return;loadEggs();found.add(k);store.set('eggs',JSON.stringify([...found]));paintEggs();toasts.push({s:'🔍 Delhi secret: '+EGGS[k]+'  ('+found.size+'/'+Object.keys(EGGS).length+')',l:200});[1568,2093,2637].forEach((f,i)=>tone(f,f,.08,.035,'triangle',.3+i*.08))}
+function egg(k){if(!EGGS[k]||found.has(k))return;loadEggs();found.add(k);store.set('eggs',JSON.stringify([...found]));paintEggs();medCheck();toasts.push({s:'🔍 Delhi secret: '+EGGS[k]+'  ('+found.size+'/'+Object.keys(EGGS).length+')',l:200});[1568,2093,2637].forEach((f,i)=>tone(f,f,.08,.035,'triangle',.3+i*.08))}
 const CALL={hospital:['Charity Birds Hospital! Chot lagi toh yahin aana 🏥🐦','Jain bird hospital, 1929 se free ilaaj 🏥'],ghanta:['Ghantewala! 1790 wali dukaan 🔔','Ghantewala ka sohan halwa… band hua, phir wapas aaya 🔔😍'],daulat:['Daulat ki chaat! Sirf sardi ki subah 🥛✨','Hawa jaisi daulat ki chaat, dhoop mein pighal jaati hai ☁️'],cheelfeed:['Uncle cheel ko gosht khila rahe hain 🦅 Mujhe bhi kuch do 😤'],kite:['Patang! 15 August ko poora aasmaan bhar jaata hai 🪁','Bo kaata! 🪁 …manjha se door rehna'],moong:['Garam moongphali! Upar matke mein koyla 🥜🔥','Sardi = moongphali + gajak 🥜'],
   langur:['Langur ki awaaz nikaalne wale bhaiya! NDMC ki secret army 🐒','Hoo-hoo! Bandar bhaag gaya 😂🐒'],george:['Pehle is chhatri mein King George V khade the. 1968 mein Coronation Park bhej diya 👑➡️'],camels:['BSF ke oont! Republic Day parade 🐪🇮🇳','Oont bhi parade karte hain, aur main? 🐪😎'],flypast:['Flypast! Tiranga dhuaan 🇮🇳✈️','Jaguar bhaiya, thoda side 😳✈️'],
   ducks:['Lodhi ke batakh! Quack quack 🦆','Batakh bhaiya, pond ki fees kitni hai? 🦆'],owl:['Ullu bhai, raat ki shift? 🦉','Spotted owlet! Kisko ullu bana rahe ho 🦉'],mural:['Lodhi Art District ke murals! Insta story pakki 📸🎨'],laugh:['Laughter club! HA HA HA 😂','Hasne ka bhi club hota hai, sirf Dilli mein 😂'],
@@ -649,7 +675,7 @@ function addTree(px){const M=MODES[mode],warm=Math.max(0,3-spawned)*10,gp=Math.r
   if(spawned===0)g=clamp(H*.42-gp/2+(Math.random()*30-15),lo,hi);addItem(px,g,gp);spawned++;trees.push({x:px,gp,g,done:false,seed:Math.random()})}
 function reset(){runCamel=(MONTH===1&&DATE>=15)||Math.random()<.3;runLangur=Math.random()<.4;fly=null;flyDone=!((MONTH===1&&DATE>=20&&DATE<=29)||(MONTH===8&&DATE>=10&&DATE<=16)||Math.random()<.35);goldRun=false;goldDone=false;if(/all/.test(location.hash)){runCamel=runLangur=true;flyDone=false}st='ready';score=0;t=0;dayC=DAY0;bird={y:H*.42,v:0,a:0};trees=[];items=[];pops=[];parts=[];spawned=0;pw={chai:0,churan:0,bhang:0};bs=1;callouts={};talk=null;talkEnd=-999;fw=[];
   for(let i=0;i<4;i++)addTree(W+120+i*SPACING)}
-function flap(){if(st==='ready'){st='play';ov.classList.add('off');say([place==='chowk'?'Chalo, Purani Dilli! 🛺':place==='gate'?'Chalo, India Gate! 🇮🇳':place==='lodhi'?'Good morning, Lodhi Garden! 🌳':'Chalo, Qutub Minar! 🗼'],120)}
+function flap(){if(!ALB.hidden)return;if(st==='ready'){st='play';progStart();ov.classList.add('off');say([place==='chowk'?'Chalo, Purani Dilli! 🛺':place==='gate'?'Chalo, India Gate! 🇮🇳':place==='lodhi'?'Good morning, Lodhi Garden! 🌳':'Chalo, Qutub Minar! 🗼'],120)}
   if(st==='play'){bird.v=FLAP;whoosh();if(Math.random()<.15)chirp()}
   else if(st==='over'&&t>30){reset();ov.classList.remove('off');show('Udd, Jalebi!',msg(),fact())}}
 function die(){takeSnap();st='over';t=0;shake=14;flash=1;squawk();say(mode==='smog'&&Math.random()<.5?crashP.smog:Math.random()<.5?crashP[place]:crashAll,9999);
@@ -698,11 +724,11 @@ function step(){t++;
   if(place==='qutub'&&st==='play'&&Math.floor(t*2.4/1600)!==Math.floor((t-1)*2.4/1600))[880,740,587].forEach((f,i)=>tone(f,f,.22,.025,'sine',i*.22));
   if(st==='play'&&t%60===0){if(place==='chowk'&&Math.random()<.25)honk();if(place==='lodhi'&&nightW()<.5){if(KOEL&&Math.random()<.12)koel();else if(Math.random()<.12)parakeet()}if(place!=='chowk'&&nightW()<.4&&Math.random()<.1)chirp(.1)}
   // Diwali: fireworks over the city at night
-  if(DIWALI&&nightW()>.5&&Math.random()<.02){const fx2=40+Math.random()*(W-80),fy2=80+Math.random()*120,c=['#ffd23a','#ff5d8f','#6dd0ff','#a6ff8a','#ffffff'][Math.random()*5|0];for(let k=0;k<30;k++){const a=k/30*PI*2,v=1+Math.random()*1.4;fw.push({x:fx2,y:fy2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
+  if((DIWALI||NYE)&&nightW()>.5&&Math.random()<(NYE?.05:.02)){const fx2=40+Math.random()*(W-80),fy2=80+Math.random()*120,c=['#ffd23a','#ff5d8f','#6dd0ff','#a6ff8a','#ffffff'][Math.random()*5|0];for(let k=0;k<30;k++){const a=k/30*PI*2,v=1+Math.random()*1.4;fw.push({x:fx2,y:fy2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
   for(const p of fw){p.x+=p.vx;p.y+=p.vy;p.vx*=.96;p.vy=p.vy*.96+.02;p.l-=.014}fw=fw.filter(p=>p.l>0);
   if(st==='play'&&quiet()&&t%400===0&&mode==='smog'&&score>=3&&!callouts.cough){callouts.cough=1;say(['*khaans khaans* 😷','Aaj ka AQI dekha? Mat dekho 😷','Ek cigarette jitna smog roz free mein 🚬😷'],130)}
   if(st==='play'&&nightW()>.6&&!callouts.night&&quiet()){callouts.night=1;say(['Raat ho gayi, ghar jaana hai 🌙','Dilli ki sardi ki raat 🥶🌙'],120)}
-  pop*=.88;shake*=.85;flash*=.85}
+  progStep();pop*=.88;shake*=.85;flash*=.85}
 
 function aqi(){return Math.round(clamp(320+score*9+Math.sin(t/80)*6,0,999))}
 function draw(){lights=[];for(const c of[mainX,landX]){c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.setLineDash([])}x=mainX;x.save();if(shake>.5)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -791,6 +817,80 @@ OFB.addEventListener('click',()=>{const tb=topBest(),av=OUTFITS.filter(o=>o.need
 let subN=0,subT=0;document.getElementById('sub').addEventListener('click',e=>{e.stopPropagation();const now=Date.now();subN=now-subT<1500?subN+1:1;subT=now;if(subN>=7){subN=0;toggleGold()}});
 function toggleGold(){gold=!gold;store.set('gold',gold?'1':'0');unlock();jingle();if(gold)egg('gold');if(st!=='play')show(gold?'Sone ki chidiya!':'Udd, Jalebi!',gold?'Secret unlocked: Jalebi is golden. India was once called sone ki chidiya, the golden bird. Tap the subtitle 7 times again to switch back.':msg(),fact())}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let konI=0;addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;konI=e.code===KON[konI]?konI+1:e.code===KON[0]?1:0;if(konI===KON.length){konI=0;toggleGold()}});
+// ---------------- album, medals and the daily challenge ----------------
+// Progress lives on this phone: places played, medals, the daily challenge and its streak (days counted in India time).
+const DAYN=o=>Math.floor((Date.now()+5.5*3600e3)/864e5)+(o||0);
+let PG={maps:{},med:{},streak:{n:0,last:-9,total:0},reto:{day:-1,done:false,best:0}};
+try{const v=JSON.parse(store.get('pg')||'null');if(v&&typeof v==='object')PG={...PG,...v}}catch(e){}
+const pgSave=()=>store.set('pg',JSON.stringify(PG));
+const PLACEK=Object.keys(PLACES),HM=MODES.smog?'smog':'monsoon',ALBG={chowk:['hospital','ghanta','mirchi','daulat','cheelfeed','natraj','kinari','golgappa','kabootar'],gate:['george','camels','flypast','langur','icecream','ganna'],lodhi:['ducks','owl','mural','laugh','bonsai'],qutub:['hug','stairs','jamali','metro','bhool','pankha']},EHINT=k=>({daulat:'winter mornings',moong:'winter',camels:'January, or sometimes',flypast:'India Gate, sometimes',smogtower:'Smog mode',smoggun:'Smog mode',jamali:'at night',owl:'at night',laugh:'mornings',kite:'up high · August is best',kabootar:'up with the pigeons',gold:'tap the subtitle…'}[k]||(LOW.has(k)?'fly low':HIGH.has(k)?'fly high':''));
+function retoHoy(){const d=DAYN(),r=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},m=PLACEK[(d*3+(r(d*1.37)*4|0))%4],ty=d%4,P=PLACES[m];
+  if(ty===1){const n=8+(r(d*2.1)*5|0);return{m,ty,n,txt:n+' snacks in '+P+' · Medium+'}}
+  if(ty===3){const n=5+(r(d*5.9)*3|0);return{m,ty,n,txt:n+' snacks in '+P+' · Hard'}}
+  if(ty===2){const n=20+(r(d*3.3)*3|0)*5;return{m,ty,n,txt:n+' pts in '+P+' · '+MODES[HM].label}}
+  const n=30+(r(d*4.7)*4|0)*5;return{m,ty,n,txt:n+' pts in '+P+' · Medium+'}}
+function racha(){const s=PG.streak;return s.last===DAYN()||s.last===DAYN(-1)?s.n:0}
+function retoState(){if(PG.reto.day!==DAYN())PG.reto={day:DAYN(),done:false,best:0};return PG.reto}
+const MEDALS=[['trot','🗺️','Ghumakkad','Play all 4 places',()=>PLACEK.every(m=>PG.maps[m])],['night','🌙','Night owl','Keep flying till the moon is out',()=>st==='play'&&nightW()>.6],
+  ['cent','💯','Century','100 pts in one flight',()=>score>=100],['hard','🎯','Bindaas','40 pts on Hard',()=>mode==='hard'&&score>=40],['tough','🌫️','Smog survivor','50 pts in '+MODES[HM].label+' mode',()=>mode===HM&&score>=50],
+  ['daily','📅','Regular','Finish 5 daily challenges',()=>(PG.streak.total||0)>=5],['week','🔥','Ek hafta','A 7-day streak',()=>racha()>=7],
+  ['col','📖','Collector','Find 15 secrets',()=>found.size>=15],['full','👑','Asli Dilliwala','Find every secret',()=>found.size>=Object.keys(EGGS).length]];
+let frCount=0;
+function banner(s){toasts.push({s,l:200});[1046,1318,1568].forEach((f,i)=>tone(f,f,.1,.035,'triangle',i*.09))}
+function medCheck(){for(const[id,e,n,,f]of MEDALS)if(!PG.med[id]){let ok=false;try{ok=f()}catch(er){}if(ok){PG.med[id]=1;pgSave();banner(e+' Medal: '+n+'!')}}}
+function progStart(){frCount=0;if(!PG.maps[place]){PG.maps[place]=1;pgSave()}medCheck()}
+function progStep(){if(st!=='play')return;const R=retoState(),r=retoHoy();
+  if(!R.done&&place===r.m){const v=r.ty===1||r.ty===3?frCount:score,ok=r.ty===3?mode==='hard':r.ty===2?mode===HM:mode!=='easy';if(ok&&v>R.best)R.best=v;
+    if(ok&&v>=r.n){R.done=true;const S=PG.streak;S.n=S.last===DAYN(-1)?S.n+1:S.last===DAYN()?S.n:1;S.last=DAYN();S.total=(S.total||0)+1;pgSave();banner('🔥 Daily challenge done! Streak: '+S.n+(S.n===1?' day':' days'));say(['Aaj ka challenge, done! Kal milte hain 🔥','Challenge complete! Streak chalu hai 🔥'],150)}}
+  if(t%30===0)medCheck()}
+const RT=document.getElementById('reto'),AB=document.getElementById('albb'),ALB=document.getElementById('alb');
+function paintReto(){const r=retoHoy(),R=retoState(),n=racha();RT.classList.toggle('done',R.done);
+  RT.textContent=R.done?'✅ Today’s challenge done · 🔥 '+n+(n===1?' day':' days'):'🔥 '+n+' · Aaj: '+r.txt+(R.best?' · '+Math.min(R.best,r.n)+'/'+r.n:'');
+  AB.textContent='📖 Secrets '+found.size+'/'+Object.keys(EGGS).length+' · Album'}
+paintReto();setInterval(()=>{if(!ov.classList.contains('off'))paintReto()},1500);
+for(const el of[RT,AB,ALB])el.addEventListener('pointerdown',e=>e.stopPropagation());
+// tapping the challenge takes you to today's place
+RT.addEventListener('click',()=>{if(st==='play')return;const m=retoHoy().m;RT.blur();if(m!==place){const b=PL.querySelector('[data-p="'+m+'"]');if(b)b.click()}});
+const EMO=/\p{Extended_Pictographic}/u;
+function chip(e,n,sub,ok){const d=document.createElement('div');d.className='chip'+(ok?'':' no');const b=document.createElement('b');b.textContent=ok?e:'❓';const s=document.createElement('span');s.textContent=ok?n:'???';if(sub){const m=document.createElement('small');m.textContent=sub;s.append(m)}d.append(b,s);return d}
+function eggChip(k){const ok=found.has(k),m=CALL[k]&&CALL[k][0].match(EMO);return chip(m?m[0]:'🔍',EGGS[k],ok?'':EHINT(k),ok)}
+function openAlb(){if(st==='play')return;const N=Object.keys(EGGS).length,S=PG.streak;
+  document.getElementById('albs').textContent=found.size+' of '+N+' secrets · 🔥 streak of '+racha()+' · '+(S.total||0)+' daily challenges done. Secrets only count when you fly right past them, after 5 points.';
+  document.getElementById('albm').replaceChildren(...MEDALS.map(([id,e,n,d])=>{const c=chip(e,n,d,!!PG.med[id]);if(!PG.med[id]){c.querySelector('b').textContent='🔒';c.querySelector('span').firstChild.textContent=n}return c}));
+  const parts=[],seenK=new Set();for(const m of PLACEK){const L=ALBG[m].filter(k=>EGGS[k]);L.forEach(k=>seenK.add(k));const h=document.createElement('h4');h.textContent=PLACES[m]+' · '+L.filter(k=>found.has(k)).length+'/'+L.length;const g=document.createElement('div');g.className='chips';g.append(...L.map(eggChip));parts.push(h,g)}
+  const rest=Object.keys(EGGS).filter(k=>!seenK.has(k));if(rest.length){const h=document.createElement('h4');h.textContent='All over the city · '+rest.filter(k=>found.has(k)).length+'/'+rest.length;const g=document.createElement('div');g.className='chips';g.append(...rest.map(eggChip));parts.push(h,g)}
+  document.getElementById('albl').replaceChildren(...parts);ALB.hidden=false;document.getElementById('albx').focus()}
+function closeAlb(){ALB.hidden=true;AB.focus()}
+AB.addEventListener('click',openAlb);document.getElementById('albx').addEventListener('click',closeAlb);ALB.addEventListener('click',e=>{if(e.target===ALB)closeAlb()});
+addEventListener('keydown',e=>{if(!ALB.hidden&&e.key==='Escape')closeAlb()});
+
+// ---------------- music ----------------
+// A soft loop for each place: a tabla-like theka underneath and a little tune on that place's raga or scale.
+// Quieter at night and in the smog, and silent when the sound is off or the round is over.
+const TUNES={chowk:{bpm:96,root:277,sc:[0,2,4,5,7,9,10],inst:'sawtooth',vib:1,th:'D.nD.Dn.',den:.55},gate:{bpm:84,root:262,sc:[0,2,4,6,7,9,11],inst:'triangle',vib:1,th:'D..nD.n.',den:.45},
+  lodhi:{bpm:70,root:294,sc:[0,2,4,7,9],inst:'sine',vib:1,th:'D...n...',den:.4},qutub:{bpm:100,root:247,sc:[0,2,3,5,7,9,10],inst:'square',vib:0,th:'D.kD.kn.',den:.5}};
+let muG=null,muNext=0,muStep=0,muKey='';
+function muVoice(f,at,d,v,type,vib){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,at);
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.2;lg.gain.value=f*.01;l.connect(lg).connect(o.frequency);l.start(at);l.stop(at+d+.05)}
+  lp.type='lowpass';lp.frequency.value=type==='sine'?5000:type==='triangle'?2600:1300;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.03);g.gain.setValueAtTime(v,at+d*.55);g.gain.exponentialRampToValueAtTime(.0005,at+d);
+  o.connect(lp).connect(g).connect(muG);o.start(at);o.stop(at+d+.05)}
+function muDrum(at,k,v){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  if(k==='D'){o.frequency.setValueAtTime(150,at);o.frequency.exponentialRampToValueAtTime(68,at+.28);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0005,at+.32)}
+  else{o.frequency.setValueAtTime(k==='n'?560:360,at);g.gain.setValueAtTime(v*.55,at);g.gain.exponentialRampToValueAtTime(.0005,at+(k==='n'?.13:.06))}
+  o.connect(g).connect(muG);o.start(at);o.stop(at+.36)}
+function tuneNow(){const T=TUNES[place],n=nightW()>.5;return{...T,key:place+(n?'N':'D'),bpm:T.bpm*(n?.82:1),den:T.den*(n?.7:1),inst:n&&T.inst!=='sine'?'triangle':T.inst}}
+function muSched(T,s,at){const sp=60/T.bpm/2,bar=Math.floor(s/8)%8,i=s%8,sd=T.root*.01,h=n=>{const v=Math.sin(n*91.7+sd*37)*43758.5453;return v-Math.floor(v)};
+  const dk=T.th[i];if(dk&&dk!=='.')muDrum(at,dk,.7);
+  if(bar===7&&i===0){muVoice(T.root,at,sp*6,.5,T.inst,T.vib);return}if(bar===7&&i>0)return;
+  if(h(bar*8+i)<T.den){const L=T.sc.length,dg=Math.round(L*.9+Math.sin((bar*8+i)*.55+sd)*L*.8+(h(bar*8+i+50)-.5)*2),o=Math.floor(dg/L),f=T.root*Math.pow(2,(T.sc[((dg%L)+L)%L]+12*o)/12);
+    muVoice(Math.min(f,1400),at,sp*(h(bar*8+i+90)<.3?3:1.7),.5,T.inst,T.vib)}}
+function music(){if(!ac||ac.state!=='running')return;const on=sound&&st!=='over'&&!document.hidden&&ALB.hidden;
+  if(!muG){muG=ac.createGain();muG.gain.value=0;muG.connect(ac.destination)}
+  muG.gain.setTargetAtTime(on?(mode===HM?.035:nightW()>.5?.04:.055):0,ac.currentTime,.35);if(!on){muNext=0;return}
+  const T=tuneNow();if(muKey!==T.key){muKey=T.key;muStep=0;muNext=0}if(muNext<ac.currentTime)muNext=ac.currentTime+.06;
+  const sp=60/T.bpm/2;while(muNext<ac.currentTime+.35){muSched(T,muStep,muNext);muStep++;muNext+=sp}}
+setInterval(music,120);
+
 // One game, two cities: the city row swaps between Delhi (Jalebi) and Mumbai (Falooda), and the home link remembers the last one.
 try{localStorage.setItem('radhika_city','jalebi')}catch(e){}
 {const CT=document.getElementById('city');CT.addEventListener('pointerdown',e=>e.stopPropagation());CT.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||st==='play'||b.dataset.c==='jalebi')return;try{localStorage.setItem('radhika_city',b.dataset.c)}catch(e){}location.href='../'+b.dataset.c+'/'})}
