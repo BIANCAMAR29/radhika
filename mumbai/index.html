@@ -75,6 +75,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5em,1fr));gap:.35em}
 .chip{display:flex;gap:.45em;align-items:center;background:#ffffff14;border-radius:.7em;padding:.35em .55em;font-size:.88em;line-height:1.2}
 .chip b{font-size:1.35em;line-height:1}.chip small{display:block;opacity:.7;font-size:.85em}.chip.no{opacity:.5}
+#ofs{position:fixed;inset:0;z-index:50;background:#0009;display:grid;place-items:center;padding:12px}#ofs[hidden]{display:none}
+#ofsc{position:relative;width:min(100%,26em);max-height:calc(100dvh - 24px);overflow:auto;background:var(--deep);border:2px solid var(--sun);border-radius:1.2em;padding:1em;font-size:14px;overscroll-behavior:contain}
+#ofsc h3{margin:0 2em .2em 0;color:var(--sun);font-size:1.3em}#ofss{margin:0 0 .6em;opacity:.85;font-size:.9em}
+#ofsx{position:absolute;top:.5em;right:.5em;font:700 1em "Baloo 2",sans-serif;width:2.2em;height:2.2em;border-radius:50%;border:0;background:#ffffff1a;color:var(--ink);cursor:pointer}
+#ofg{display:grid;grid-template-columns:repeat(auto-fill,minmax(7em,1fr));gap:.45em}
+.ofc{display:grid;justify-items:center;gap:.1em;background:#ffffff14;border:2px solid transparent;border-radius:.8em;padding:.4em .3em;font:600 .85em "Baloo 2",sans-serif;color:var(--ink);cursor:pointer;line-height:1.2}
+.ofc canvas{width:100%;max-width:7.5em;height:auto}.ofc[aria-pressed=true]{border-color:var(--sun);background:#ffffff22}.ofc:disabled{opacity:.5;cursor:default}.ofc small{opacity:.8;font-weight:500}
+#ofsx:focus-visible,.ofc:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #reto:focus-visible,#albb:focus-visible,#albx:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 h1 small{cursor:pointer}
@@ -128,6 +136,7 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 <form id="nf" hidden><label for="nick">Put your name on the leaderboard</label><div><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Your name"><button type="submit">Save</button></div></form>
 <div id="lb" hidden><div id="lbh"><h3 id="lbt">Leaderboard</h3><div id="per" hidden><button type="button" data-p="all" aria-pressed="true">All time</button><button type="button" data-p="week" aria-pressed="false">This week</button></div></div><ol id="lbl"></ol><div id="lbf"><span id="lbn"></span><button id="rename" type="button" hidden>Change name</button></div></div>
 </div></div></div></main>
+<div id="ofs" hidden><div id="ofsc" role="dialog" aria-modal="true" aria-labelledby="ofst"><button id="ofsx" type="button" aria-label="Close">✕</button><h3 id="ofst">👗 Outfits</h3><p id="ofss"></p><div id="ofg"></div></div></div>
 <div id="alb" hidden><div id="albc" role="dialog" aria-modal="true" aria-labelledby="albt"><button id="albx" type="button" aria-label="Close">✕</button><h3 id="albt">📖 Album</h3><p id="albs"></p><h4>Medals</h4><div class="chips" id="albm"></div><div id="albl"></div></div></div>
 <footer>Fly Falooda, a Sewri flamingo, across Mumbai. Tap, click or press space.</footer>
 <script>
@@ -173,7 +182,7 @@ const bragS=['Baarish mein bhi bindaas ☔','Orange alert? Mera green signal �
 const DEATH_T=['Arre baap re, Falooda!','Kya re, Falooda!','Locha ho gaya, Falooda!','Falooda ki waat lag gayi'];
 // Shuffled bag so a line isn't repeated until all have been used.
 let bag=[],bagKey='',lastLine='',talk=null,talkEnd=-999;
-function brag(list){const k=list.join('|');if(k!==bagKey||!bag.length){bagKey=k;bag=[...new Set(list)];for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[bag.length-1]===lastLine)bag.unshift(bag.pop())}
+function brag(list){{const N=myName();if(N&&Math.random()<.15){say([N+', yeh wala tere liye! 💗','Dekh '+N+', ekdum jhakaas 😎',N+', zara taali bajao 👏'],120);return}}const k=list.join('|');if(k!==bagKey||!bag.length){bagKey=k;bag=[...new Set(list)];for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}if(bag.length>1&&bag[bag.length-1]===lastLine)bag.unshift(bag.pop())}
   lastLine=bag.pop();say([lastLine],0)}
 let lastCrash='';function say(arr,life){let s;do{s=arr[Math.random()*arr.length|0]}while(life>999&&s===lastCrash&&arr.length>1);if(life>999)lastCrash=s;life=Math.max(life||0,70+s.length*3.4|0);talk={s,l:life};talkEnd=t+life}
 const quiet=()=>!(talk&&talk.l>0)&&t>talkEnd+70;
@@ -189,7 +198,9 @@ const FACTS={
  night:['From Mumbai, at about 19° north, the Pole Star sits just 19 degrees above the horizon.','On winter evenings Orion rises in the east after sunset.','In old Indian star lore Orion was a deer, Mriga, and the three belt stars were the arrow that hit it.','Sirius, the brightest star in the night sky, is called Lubdhaka, the hunter, in Sanskrit.','City lights hide most of Mumbai’s stars. Out at sea, the Koli fishermen see thousands more.']};
 const fIdx={};
 function fact(){let k=mode==='monsoon'?'monsoon':place;const r=Math.random();if(nightW()>.5&&r<.45)k='night';else if(r<.3)k='flamingo';const L=FACTS[k];if(fIdx[k]==null)fIdx[k]=Math.random()*L.length|0;return L[fIdx[k]++%L.length]}
-const msg=()=>mode==='monsoon'?'Monsoon! Orange alert. Fly Falooda through the rain over '+PLACES[place]+'.':'Help Falooda, a flamingo from the Sewri mudflats, fly over '+PLACES[place]+'.';
+const myName=()=>{try{return(localStorage.getItem('jalebi_name')||'').trim()}catch(e){return''}};
+const msg=()=>{const N=myName();return(N?'Kasa kay, '+N+'? ':'')+msg0()};
+const msg0=()=>mode==='monsoon'?'Monsoon! Orange alert. Fly Falooda through the rain over '+PLACES[place]+'.':'Help Falooda, a flamingo from the Sewri mudflats, fly over '+PLACES[place]+'.';
 
 // ---------------- state ----------------
 let st='ready',bird,trees,items,score=0,t=0,sX=0,parts=[],pops=[],pop=0,shake=0,flash=0,bs=1,pw={chai:0,kokum:0,local:0},spawned=0,said={},lights=[],dayC=0,fw=[],kites=[],peck=null;
@@ -622,7 +633,8 @@ function drawBird(px,py,ang,s,dead){const fl=st==='ready'?Math.sin(t/5):bird.v<0
   x.fillStyle=C.cov;x.beginPath();x.moveTo(2,-3);x.quadraticCurveTo(-3,-9,-9,-12);x.lineTo(-6,-6);x.quadraticCurveTo(-2,-4,1,-1);x.fill();
   x.fillStyle=C.prim;x.beginPath();x.moveTo(-6,-7);x.quadraticCurveTo(-12,-13,-19,-13);x.quadraticCurveTo(-13,-9,-9,-4);x.fill();x.restore();
   drawOutfit();x.restore()}
-const OUTFITS=[{id:'none',label:'none',need:0},{id:'chhatri',label:'Monsoon chhatri',need:10},{id:'shades',label:'Aviators',need:15},{id:'gajra',label:'Mogra gajra',need:20},{id:'topi',label:'Dabbawala topi',need:25},{id:'pheta',label:'Puneri pheta',need:30},{id:'gulal',label:'Ganpati gulal',need:40}];
+const OUTFITS=[{id:'none',label:'none',need:0},{id:'chhatri',label:'Monsoon chhatri',need:10},{id:'shades',label:'Aviators',need:15},{id:'gajra',label:'Mogra gajra',need:20},{id:'topi',label:'Dabbawala topi',need:25},{id:'pheta',label:'Puneri pheta',need:30},{id:'gulal',label:'Ganpati gulal',need:40},{id:'govinda',label:'Govinda bandana',need:45},{id:'nath',label:'Marathi nath',need:55},{id:'cap',label:'Gully cricket cap',need:65},{id:'star',label:'Bollywood superstar',need:80},{id:'matka',label:'Dahi handi matka',need:100}];
+if(XMAS)OUTFITS.splice(1,0,{id:'santa',label:'Santa cap 🎄',need:0});
 let outfit=OUTFITS.some(o=>o.id===store.get('outfit'))?store.get('outfit'):'none';
 function drawOutfit(){const o=outfit,hx=18.2,hy=-4.4;
   if(o==='chhatri'){x.strokeStyle='#3a3a3a';x.lineWidth=.8;x.beginPath();x.moveTo(hx-2,hy-2);x.lineTo(hx-3,hy-14);x.stroke();x.fillStyle='#1a1a1a';x.beginPath();x.moveTo(hx-14,hy-12);x.quadraticCurveTo(hx-3,hy-24,hx+8,hy-12);x.quadraticCurveTo(hx+5,hy-14,hx+2.6,hy-12);x.quadraticCurveTo(hx,hy-14,hx-3,hy-12);x.quadraticCurveTo(hx-6,hy-14,hx-8.6,hy-12);x.quadraticCurveTo(hx-11,hy-14,hx-14,hy-12);x.fill();x.fillStyle='#ffffff30';x.beginPath();x.arc(hx-5,hy-18,2,0,7);x.fill()}
@@ -631,7 +643,17 @@ function drawOutfit(){const o=outfit,hx=18.2,hy=-4.4;
   if(o==='topi'){x.fillStyle='#fffaf0';x.beginPath();x.moveTo(hx-4.4,hy-1.8);x.lineTo(hx-3.4,hy-6.2);x.lineTo(hx+3.6,hy-6.6);x.lineTo(hx+3.4,hy-2.2);x.fill();x.strokeStyle='#d8d4c8';x.lineWidth=.6;x.beginPath();x.moveTo(hx-3.6,hy-5.6);x.lineTo(hx+3.4,hy-6);x.stroke()}
   if(o==='pheta'){x.fillStyle='#ff8a1c';x.beginPath();x.ellipse(hx,hy-3.6,4.8,3,-.1,0,7);x.fill();x.strokeStyle='#d96a0c';x.lineWidth=.6;for(let i=0;i<3;i++){x.beginPath();x.moveTo(hx-4.4,hy-3.6+i*1.2);x.quadraticCurveTo(hx,hy-6.6+i*1.4,hx+4.4,hy-3.6+i*1.2);x.stroke()}
     x.fillStyle='#ff8a1c';x.beginPath();x.moveTo(hx-4,hy-2);x.quadraticCurveTo(hx-9,hy+2+Math.sin(t/6),hx-12,hy+6+Math.sin(t/6));x.lineTo(hx-10,hy+7);x.quadraticCurveTo(hx-7,hy+2,hx-3,hy);x.fill()}
-  if(o==='gulal'){const C=['#ff3d8a','#ff8a1c','#ffd23a','#e8341c'];for(let i=0;i<14;i++){x.fillStyle=C[i%4]+'b0';x.beginPath();x.arc(-10+hs(i)*24,-6+hs(i+9)*12,1.1+hs(i+3)*1.5,0,7);x.fill()}x.fillStyle='#e8341cb0';x.beginPath();x.arc(hx,hy-2.6,1.6,0,7);x.fill()}}
+  if(o==='gulal'){const C=['#ff3d8a','#ff8a1c','#ffd23a','#e8341c'];for(let i=0;i<14;i++){x.fillStyle=C[i%4]+'b0';x.beginPath();x.arc(-10+hs(i)*24,-6+hs(i+9)*12,1.1+hs(i+3)*1.5,0,7);x.fill()}x.fillStyle='#e8341cb0';x.beginPath();x.arc(hx,hy-2.6,1.6,0,7);x.fill()}
+  if(o==='govinda'){const w2=Math.sin(t/5);x.fillStyle='#ff7a1a';x.save();x.translate(hx,hy-2.6);x.rotate(-.12);x.fillRect(-3.6,-.9,7.2,1.8);x.restore();x.beginPath();x.arc(hx-3.4,hy-2.4,1.2,0,7);x.fill();
+    x.beginPath();x.moveTo(hx-3.6,hy-2.6);x.quadraticCurveTo(hx-7,hy-4+w2,hx-11,hy-3+w2);x.lineTo(hx-10.4,hy-1.8+w2);x.quadraticCurveTo(hx-7,hy-2.6+w2*.6,hx-3.6,hy-1.8);x.fill();
+    x.beginPath();x.moveTo(hx-3.6,hy-2.2);x.quadraticCurveTo(hx-6,hy+w2,hx-9.6,hy+1.4+w2);x.lineTo(hx-9,hy+2.4+w2);x.quadraticCurveTo(hx-6,hy+1,hx-3.4,hy-1.4);x.fill();x.fillStyle='#fff';x.fillRect(hx-1.4,hy-3.3,.7,1.4);x.fillRect(hx+.8,hy-3.5,.7,1.4)}
+  if(o==='nath'){x.strokeStyle='#d9a93a';x.lineWidth=.5;x.beginPath();x.arc(hx+2.6,hy-.2,2.2,-.9,2.4);x.stroke();for(let k=0;k<7;k++){const a=-.9+k*.5;x.fillStyle=k===3?'#e8346a':k===5?'#2fa86a':'#fffaf0';x.beginPath();x.arc(hx+2.6+Math.cos(a)*2.2,hy-.2+Math.sin(a)*2.2,k===3?.8:.5,0,7);x.fill()}}
+  if(o==='cap'){x.fillStyle='#1f4fa8';x.beginPath();x.arc(hx-.2,hy-1.8,3.6,PI*1.02,PI*1.98);x.closePath();x.fill();x.fillStyle='#163c84';x.beginPath();x.moveTo(hx+2.4,hy-2.6);x.quadraticCurveTo(hx+6,hy-3.2,hx+7.6,hy-2);x.lineTo(hx+2.6,hy-1.6);x.fill();x.fillStyle='#ffd23a';x.beginPath();x.arc(hx-.4,hy-5.3,.6,0,7);x.fill()}
+  if(o==='star'){for(let k=0;k<12;k++){const a=k/12*PI*2;x.fillStyle=k%2?'#ff8ad8':'#ffd23a';x.beginPath();x.arc(12+Math.cos(a)*2.2,-2.4+Math.sin(a)*3,1.2,0,7);x.fill()}
+    x.fillStyle='#ff3d8a';x.beginPath();for(let k=0;k<10;k++){const a=-PI/2+k*PI/5,r2=k%2?1.1:2.6;x.lineTo(hx+.6+Math.cos(a)*r2,hy-1+Math.sin(a)*r2)}x.closePath();x.fill();x.fillStyle='#ffffffa0';x.beginPath();x.arc(hx,hy-1.8,.5,0,7);x.fill()}
+  if(o==='matka'){const by=hy-3.4;x.fillStyle='#b8542e';x.beginPath();x.ellipse(hx-.4,by-3.4,4,3.4,0,0,7);x.fill();x.fillStyle='#9a4424';x.fillRect(hx-2.2,by-8.4,3.6,2.4);x.fillStyle='#c8643a';x.beginPath();x.ellipse(hx-.4,by-8.6,2.6,.9,0,0,7);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.ellipse(hx-.4,by-8.8,1.8,.5,0,0,7);x.fill();
+    x.strokeStyle='#fffaf0';x.lineWidth=.5;x.beginPath();x.moveTo(hx-4.2,by-3.4);x.quadraticCurveTo(hx-.4,by-2,hx+3.4,by-3.4);x.stroke();for(let k=0;k<7;k++){x.fillStyle=k%2?'#ff8a1c':'#ffd23a';x.beginPath();x.arc(hx-3.6+k*1.1,by-1.2+Math.sin(k*.9)*.6,.7,0,7);x.fill()}x.fillStyle='#fffaf0';x.fillRect(hx+1.2,by-8,.6,2+Math.abs(Math.sin(t/20))*1.4)}
+  if(o==='santa'){const sw=Math.sin(t/10)*.8;x.fillStyle='#d8242e';x.beginPath();x.moveTo(hx-3.6,hy-2.4);x.lineTo(hx+3.4,hy-2.8);x.quadraticCurveTo(hx+1,hy-8,hx-3,hy-7.6);x.quadraticCurveTo(hx-6,hy-7+sw,hx-8,hy-4+sw);x.quadraticCurveTo(hx-5,hy-4.6,hx-3.6,hy-2.4);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(hx-4,hy-3.7,7.8,1.8,.9);x.fill();x.beginPath();x.arc(hx-8,hy-4+sw,1.3,0,7);x.fill()}}
 function birdIcon(){const c=document.createElement('canvas');c.width=120;c.height=64;const g=c.getContext('2d'),keep=x;x=g;x.setTransform(2,0,0,2,0,0);drawBird(32,18,0,1,false);x=keep;return c}
 
 // ---------------- sound ----------------
@@ -665,7 +687,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();else
 
 // ---------------- game ----------------
 let callouts={};
-const EGGS={dabba:'Dabbawala',indicator:'Fast local board',padmini:'The last Padmini',taxifab:'Taxi Fabric',dd:'Electric double-decker',auto:'Auto in Bandra',waves:'High-tide wave',necklace:'Queen’s Necklace',irani:'Irani café rules',badshah:'Badshah',merijaan:'Bombay meri jaan',bhel:'Chowpatty bhel',bombil:'Bombil drying',crow:'Kauwa',mannat:'Mannat',bandstand:'Bandstand rocks',mural:'Chapel Road mural',kalaghoda:'Kala Ghoda',evictoria:'e-Victoria',flock:'Flamingo flock',britannia:'Britannia berry pulao',mondegar:'Café Mondegar',bademiya:'Bade Miya at midnight',chana:'Chana jor garam',bachelorr:'Bachelorr’s mirchi ice cream',wankhede:'Wankhede lights',kanga:'Kanga League',late:'Train running late',haji:'Haji Ali',cross:'Gaothan cross',gold:'Royal Falooda'};
+const EGGS={dabba:'Dabbawala',indicator:'Fast local board',padmini:'The last Padmini',taxifab:'Taxi Fabric',dd:'Electric double-decker',auto:'Auto in Bandra',waves:'High-tide wave',necklace:'Queen’s Necklace',irani:'Irani café rules',badshah:'Badshah',merijaan:'Bombay meri jaan',bhel:'Chowpatty bhel',bombil:'Bombil drying',crow:'Kauwa',mannat:'Mannat',bandstand:'Bandstand rocks',mural:'Chapel Road mural',kalaghoda:'Kala Ghoda',evictoria:'e-Victoria',flock:'Flamingo flock',britannia:'Britannia berry pulao',mondegar:'Café Mondegar',bademiya:'Bade Miya at midnight',chana:'Chana jor garam',bachelorr:'Bachelorr’s mirchi ice cream',wankhede:'Wankhede lights',kanga:'Kanga League',late:'Train running late',haji:'Haji Ali',cross:'Gaothan cross',jalebi:'Jalebi visits Mumbai',gold:'Royal Falooda'};
 let found=new Set();
 function loadEggs(){try{for(const k of JSON.parse(store.get('eggs')||'[]'))if(EGGS[k])found.add(k)}catch(e){}}
 loadEggs();
@@ -688,11 +710,11 @@ const CALL={dabba:['Dabbawala! 1890 se, lunch ekdum on time 🍱','Dabba code: r
   bachelorr:['Bachelorr’s ki green chilli ice cream! Haan, mirchi wali 🌶️🍦','Chowpatty ke saamne Bachelorr’s, ek mango cream please 🥭'],wankhede:['Wankhede! 2011, Dhoni ka chhakka 🏏🏆','Wankhede ki floodlights, Marine Drive se dikhti hain 🏟️'],
   kanga:['Kanga League! Baarish mein cricket, sirf Mumbai mein 🏏🌧️','Geela maidan, geeli ball, Kanga League ka jalwa 🏏'],gully:['Gully cricket! One tappa one hand, out! 🏏','Khidki tooti toh match khatam, sab bhaago 🏏😅'],
   late:['Central line 20 minute late… baarish hai, boss 🌧️🚆','“Gaadi late chal rahi hai” — har monsoon ka gaana 🚆'],haji:['Haji Ali! Raasta sirf low tide pe dikhta hai 🌊','1431 se samandar ke beech 🤍'],
-  cross:['Bandra ki gully ka cross! Har gaothan ka apna ✝️🌼','Ranwar ke purane bungalow, aur gully ka cross ✝️'],xmas:['Bandra ki Christmas! Har ghar pe sitara ⭐','Hill Road pe Christmas shopping, phir carols 🎄🎶'],rajabai:['Rajabai Clock Tower! Big Ben ki Mumbai wali behen 🕰️'],shivaji:['Chhatrapati Shivaji Maharaj, Gateway ke saamne 🐎🙏']};
+  cross:['Bandra ki gully ka cross! Har gaothan ka apna ✝️🌼','Ranwar ke purane bungalow, aur gully ka cross ✝️'],xmas:['Bandra ki Christmas! Har ghar pe sitara ⭐','Hill Road pe Christmas shopping, phir carols 🎄🎶'],jalebi:['Jalebi! Dilli se Mumbai? Chal, cutting chai pilati hoon ☕🐦','Arre Jalebi, idhar bhi traffic hai, tension mat le 😂🐦'],rajabai:['Rajabai Clock Tower! Big Ben ki Mumbai wali behen 🕰️'],shivaji:['Chhatrapati Shivaji Maharaj, Gateway ke saamne 🐎🙏']};
 // A secret only counts if Falooda goes for it: fly right past it, low for street-level ones and high for sky ones,
 // and not in the first few points. Just seeing it on screen gets a comment, not the secret.
 // most secrets are at street level (fly low); a few are in the sky or far out and need their own height
-const COND={flock:()=>bird.y<170,wankhede:()=>bird.y<330,necklace:()=>1,indicator:()=>1,late:()=>1,haji:()=>1,gold:()=>1};
+const COND={jalebi:()=>!!cameo&&Math.abs(bird.y-cameo.y)<60,flock:()=>bird.y<170,wankhede:()=>bird.y<330,necklace:()=>1,indicator:()=>1,late:()=>1,haji:()=>1,gold:()=>1};
 function earned(k){return score>=5&&(COND[k]?COND[k]():bird.y>385)}
 function seen(k,px){if(st!=='play'||!CALL[k])return;const sec=EGGS[k]&&!found.has(k);
   if(sec&&px>BX-24&&px<BX+30&&earned(k)){callouts[k]=1;say(CALL[k],140);egg(k);return}
@@ -704,7 +726,7 @@ function addTree(px){const M=MODES[mode],warm=Math.max(0,3-spawned)*10,gp=Math.r
 let gust=null;
 function reset(){flockRun=FLAMS||Math.random()<.35||/all/.test(location.hash);goldRun=false;goldDone=false;gust=null;st='ready';score=0;t=0;dayC=DAY0;bird={y:H*.42,v:0,a:0};trees=[];items=[];pops=[];parts=[];spawned=0;pw={chai:0,kokum:0,local:0};bs=1;callouts={};talk=null;talkEnd=-999;fw=[];
   for(let i=0;i<4;i++)addTree(W+120+i*SPACING)}
-function flap(){if(!ALB.hidden)return;if(st==='ready'){st='play';progStart();ov.classList.add('off');say([{marine:'Chalo, Marine Drive! 🌊',gateway:'Chalo, Gateway! 🚤',fort:'Chalo, CSMT! 🚆',bandra:'Chalo, Bandra! 🌉'}[place]],120)}
+function flap(){if(!ALB.hidden||!OFS.hidden)return;if(st==='ready'){st='play';progStart();ov.classList.add('off');say([{marine:'Chalo, Marine Drive! 🌊',gateway:'Chalo, Gateway! 🚤',fort:'Chalo, CSMT! 🚆',bandra:'Chalo, Bandra! 🌉'}[place]],120)}
   if(st==='play'){bird.v=FLAP;whoosh();if(Math.random()<.12)chirp()}
   else if(st==='over'&&t>30){reset();ov.classList.remove('off');show('Udd, Falooda!',msg(),fact())}}
 function die(){takeSnap();st='over';t=0;shake=14;flash=1;squawk();say(mode==='monsoon'&&Math.random()<.5?crashP.monsoon:Math.random()<.5?crashP[place]:crashAll,9999);
@@ -754,7 +776,7 @@ function step(){t++;
   progStep();pop*=.88;shake*=.85;flash*=.85}
 
 function draw(){lights=[];for(const c of[mainX,landX]){c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.shadowBlur=0;c.setLineDash([])}x=mainX;x.save();if(shake>.5)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  drawSky();for(const p of fw){x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,1.6,1.6)}x.globalAlpha=1;
+  drawSky();if(typeof drawCameo==='function')drawCameo();for(const p of fw){x.globalAlpha=p.l;x.fillStyle=p.c;x.fillRect(p.x,p.y,1.6,1.6)}x.globalAlpha=1;
   // land and obstacles go on their own layer so the light of the hour can tint them without tinting the sky
   const keep=mainX.getTransform();landX.setTransform(keep);landX.save();landX.setTransform(1,0,0,1,0,0);landX.clearRect(0,0,lc.width,lc.height);landX.restore();
   x=landX;const[sc,gr]=SCENES[place];sc();for(const tr of trees)if(tr.x>-TW-30&&tr.x<W+30)OBS[place](tr);gr();
@@ -835,7 +857,16 @@ PL.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 LV.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(st==='play')return;mode=b.dataset.m;store.set('mode',mode);best=+store.get(bestKey())||0;B.textContent=best;paintSel();reset();b.blur();show('Udd, Falooda!',msg(),fact());lbMode()});
 function topBest(){return Math.max(0,...Object.keys(MODES).map(m=>+store.get('best_'+m)||0))}
 function paintOf(){const tb=topBest();if((OUTFITS.find(o=>o.id===outfit)||{need:99}).need>tb)outfit='none';OFB.textContent='Outfit: '+OUTFITS.find(o=>o.id===outfit).label+' ›';const nx=OUTFITS.find(o=>o.need>tb);OFN.textContent=nx?'Next one at '+nx.need+' pts':'All unlocked!'}
-OFB.addEventListener('click',()=>{const tb=topBest(),av=OUTFITS.filter(o=>o.need<=tb);const i=av.findIndex(o=>o.id===outfit);outfit=av[(i+1)%av.length].id;store.set('outfit',outfit);paintOf();OFB.blur()});
+// the outfit sheet: every outfit with a picture of the bird wearing it; locked ones say how many points they need
+const OFS=document.getElementById('ofs');
+function ofThumb(id){const keep=outfit,kx=x,c=document.createElement('canvas');c.width=248;c.height=184;const g=c.getContext('2d');outfit=id;x=g;x.setTransform(4,0,0,4,0,0);drawBird(30,30,0,1,false);x=kx;outfit=keep;return c}
+function openOf(){if(st==='play')return;const tb=topBest(),g=document.getElementById('ofg');document.getElementById('ofss').textContent='Your best: '+tb+' pts. Score more in any mode to unlock more.';
+  g.replaceChildren(...OUTFITS.map(o=>{const b=document.createElement('button');b.type='button';b.className='ofc';const ok=o.need<=tb;b.disabled=!ok;b.setAttribute('aria-pressed',o.id===outfit);
+    const sm=document.createElement('small');sm.textContent=ok?(o.id===outfit?'wearing ✓':'tap to wear'):'🔒 '+o.need+' pts';const lb=document.createElement('span');lb.textContent=o.id==='none'?'Nothing':o.label;b.append(ofThumb(o.id),lb,sm);
+    b.addEventListener('click',()=>{outfit=o.id;store.set('outfit',outfit);paintOf();closeOf();chirp()});return b}));OFS.hidden=false;document.getElementById('ofsx').focus()}
+function closeOf(){OFS.hidden=true;OFB.focus()}
+OFB.addEventListener('click',openOf);document.getElementById('ofsx').addEventListener('click',closeOf);OFS.addEventListener('click',e=>{if(e.target===OFS)closeOf()});OFS.addEventListener('pointerdown',e=>e.stopPropagation());
+addEventListener('keydown',e=>{if(!OFS.hidden&&e.key==='Escape')closeOf()});
 let subN=0,subT=0;document.getElementById('sub').addEventListener('click',e=>{e.stopPropagation();const now=Date.now();subN=now-subT<1500?subN+1:1;subT=now;if(subN>=7){subN=0;toggleGold()}});
 function toggleGold(){gold=!gold;store.set('gold',gold?'1':'0');unlock();jingle();if(gold)egg('gold');if(st!=='play')show(gold?'Royal Falooda!':'Udd, Falooda!',gold?'Secret unlocked: Falooda is golden, like a Royal Falooda at Badshah. Tap the subtitle 7 times again to switch back.':msg(),fact())}
 const KON=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let konI=0;addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input'))return;konI=e.code===KON[konI]?konI+1:e.code===KON[0]?1:0;if(konI===KON.length){konI=0;toggleGold()}});
@@ -845,7 +876,7 @@ const DAYN=o=>Math.floor((Date.now()+5.5*3600e3)/864e5)+(o||0);
 let PG={maps:{},med:{},streak:{n:0,last:-9,total:0},reto:{day:-1,done:false,best:0}};
 try{const v=JSON.parse(store.get('pg')||'null');if(v&&typeof v==='object')PG={...PG,...v}}catch(e){}
 const pgSave=()=>store.set('pg',JSON.stringify(PG));
-const PLACEK=Object.keys(PLACES),HM=MODES.smog?'smog':'monsoon',ALBG={marine:['necklace','waves','bhel','chana','bachelorr','wankhede'],gateway:['bombil','evictoria','kalaghoda','mondegar','bademiya'],fort:['dabba','indicator','late','irani','badshah','merijaan','britannia','kanga','dd'],bandra:['auto','mannat','bandstand','mural','haji','cross']},EHINT=k=>({late:'Monsoon mode',kanga:'Monsoon mode',waves:'high tide',bademiya:'at night',necklace:'at night',padmini:'rare · 30 Oct',flock:'up high · Nov to May',wankhede:'up high',haji:'out in the bay',indicator:'top of a board',dabba:'weekday lunchtime is best',gold:'tap the subtitle…'}[k]||(COND[k]?'':'fly low'));
+const PLACEK=Object.keys(PLACES),HM=MODES.smog?'smog':'monsoon',ALBG={marine:['necklace','waves','bhel','chana','bachelorr','wankhede'],gateway:['bombil','evictoria','kalaghoda','mondegar','bademiya'],fort:['dabba','indicator','late','irani','badshah','merijaan','britannia','kanga','dd'],bandra:['auto','mannat','bandstand','mural','haji','cross']},EHINT=k=>({jalebi:'a visitor from Delhi, sometimes · fly alongside',late:'Monsoon mode',kanga:'Monsoon mode',waves:'high tide',bademiya:'at night',necklace:'at night',padmini:'rare · 30 Oct',flock:'up high · Nov to May',wankhede:'up high',haji:'out in the bay',indicator:'top of a board',dabba:'weekday lunchtime is best',gold:'tap the subtitle…'}[k]||(COND[k]?'':'fly low'));
 function retoHoy(){const d=DAYN(),r=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)},m=PLACEK[(d*3+(r(d*1.37)*4|0))%4],ty=d%4,P=PLACES[m];
   if(ty===1){const n=8+(r(d*2.1)*5|0);return{m,ty,n,txt:n+' snacks in '+P+' · Medium+'}}
   if(ty===3){const n=5+(r(d*5.9)*3|0);return{m,ty,n,txt:n+' snacks in '+P+' · Hard'}}
@@ -856,12 +887,17 @@ function retoState(){if(PG.reto.day!==DAYN())PG.reto={day:DAYN(),done:false,best
 const MEDALS=[['trot','🗺️','Ghumakkad','Play all 4 places',()=>PLACEK.every(m=>PG.maps[m])],['night','🌙','Night owl','Keep flying till the moon is out',()=>st==='play'&&nightW()>.6],
   ['cent','💯','Century','100 pts in one flight',()=>score>=100],['hard','🎯','Bindaas','40 pts on Hard',()=>mode==='hard'&&score>=40],['tough','☔','Monsoon survivor','50 pts in '+MODES[HM].label+' mode',()=>mode===HM&&score>=50],
   ['daily','📅','Regular','Finish 5 daily challenges',()=>(PG.streak.total||0)>=5],['week','🔥','Ek hafta','A 7-day streak',()=>racha()>=7],
-  ['col','📖','Collector','Find 15 secrets',()=>found.size>=15],['full','👑','Asli Mumbaikar','Find every secret',()=>found.size>=Object.keys(EGGS).length]];
-let frCount=0;
+  ['both','🚆','Dilli–Bombay','Play every place in both cities',()=>{try{const o=JSON.parse(localStorage.getItem('jalebi_pg')||'{}');return PLACEK.every(m=>PG.maps[m])&&Object.keys(o.maps||{}).length>=4}catch(e){return false}}],['col','📖','Collector','Find 15 secrets',()=>found.size>=15],['full','👑','Asli Mumbaikar','Find every secret',()=>found.size>=Object.keys(EGGS).length]];
+let frCount=0,cameo=null,cameoRun=false;
+// now and then the bird from the other city drops by, high in the sky
+function drawCameo(){if(!cameo)return;const cx=cameo.x,cy=cameo.y+Math.sin(t/10)*3,f=Math.sin(t/2.6)*3;x.save();x.translate(cx,cy);x.scale(-1,1);
+  x.fillStyle='#7a5a3a';x.beginPath();x.moveTo(-5,-1);x.lineTo(-12,-3);x.lineTo(-12,1);x.lineTo(-5,2);x.fill();x.fillStyle='#e8dcc8';x.beginPath();x.ellipse(0,1,7,5.4,0,0,7);x.fill();x.fillStyle='#8a5a32';x.beginPath();x.ellipse(-1,-.4,6.4,4.4,-.1,PI,PI*2.1);x.fill();
+  x.fillStyle='#e8dcc8';x.beginPath();x.arc(5,-3,4.2,0,7);x.fill();x.fillStyle='#8a8a8a';x.beginPath();x.arc(5,-3.6,4.2,PI*1.05,PI*1.95);x.fill();x.fillStyle='#8a4a22';x.fillRect(1.4,-4.4,3,1.4);x.fillStyle='#1a1a1a';x.beginPath();x.arc(6.4,-3.8,.8,0,7);x.fill();x.beginPath();x.moveTo(6.4,-1.4);x.quadraticCurveTo(8,1,5.4,3.4);x.lineTo(4.4,-.6);x.fill();
+  x.fillStyle='#3a3a3a';x.beginPath();x.moveTo(8.6,-4);x.lineTo(11.4,-2.8);x.lineTo(8.6,-1.8);x.fill();x.fillStyle='#6a4a2a';x.save();x.translate(-1,-1);x.rotate(-f*.25);x.beginPath();x.moveTo(3,0);x.quadraticCurveTo(-1,-8,-9,-4);x.quadraticCurveTo(-3,1,3,0);x.fill();x.restore();x.restore();seen('jalebi',cx)}
 function banner(s){toasts.push({s,l:200});[1046,1318,1568].forEach((f,i)=>tone(f,f,.1,.035,'triangle',i*.09))}
 function medCheck(){for(const[id,e,n,,f]of MEDALS)if(!PG.med[id]){let ok=false;try{ok=f()}catch(er){}if(ok){PG.med[id]=1;pgSave();banner(e+' Medal: '+n+'!')}}}
-function progStart(){frCount=0;if(!PG.maps[place]){PG.maps[place]=1;pgSave()}medCheck()}
-function progStep(){if(st!=='play')return;const R=retoState(),r=retoHoy();
+function progStart(){frCount=0;cameo=null;cameoRun=Math.random()<.18||/all/.test(location.hash);if(!PG.maps[place]){PG.maps[place]=1;pgSave()}medCheck()}
+function progStep(){if(cameo){cameo.x-=1.2+speed()*.5;if(cameo.x<-50)cameo=null}if(st!=='play')return;if(cameoRun&&!cameo&&score>=8){cameoRun=false;cameo={x:W+40,y:130+Math.random()*90}}const R=retoState(),r=retoHoy();
   if(!R.done&&place===r.m){const v=r.ty===1||r.ty===3?frCount:score,ok=r.ty===3?mode==='hard':r.ty===2?mode===HM:mode!=='easy';if(ok&&v>R.best)R.best=v;
     if(ok&&v>=r.n){R.done=true;const S=PG.streak;S.n=S.last===DAYN(-1)?S.n+1:S.last===DAYN()?S.n:1;S.last=DAYN();S.total=(S.total||0)+1;pgSave();banner('🔥 Daily challenge done! Streak: '+S.n+(S.n===1?' day':' days'));say(['Aaj ka challenge, done! Kal milte hain 🔥','Challenge complete! Streak chalu hai 🔥'],150)}}
   if(t%30===0)medCheck()}
